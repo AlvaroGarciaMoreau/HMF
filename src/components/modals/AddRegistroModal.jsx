@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Calendar, Clock, Plus, UserPlus, Users } from 'lucide-react';
+import { Calendar, Clock, Plus, Sparkles, Tag } from 'lucide-react';
 import { ModalDialog } from '../ui/ModalDialog';
-import { AddPersonaModal } from './AddPersonaModal';
+import { AddActividadModal } from './AddActividadModal';
 import { FIELD_LIMITS } from '../../utils/constants';
 import { toIsoDate } from '../../utils/dateUtils';
 import { validateRegistroPayload } from '../../utils/validation';
@@ -9,53 +9,53 @@ import { validateRegistroPayload } from '../../utils/validation';
 function RegistroForm({
   defaultDate,
   initialRegistro,
-  personas,
+  actividades,
   onClose,
   onSave,
-  onOpenAddPersona,
-  selectedPersonaOverride,
-  onClearPersonaOverride,
+  onOpenAddActividad,
+  selectedActividadOverride,
+  onClearActividadOverride,
 }) {
   const isEditing = Boolean(initialRegistro?.id);
 
   const [fecha, setFecha] = useState(initialRegistro?.fecha || defaultDate || toIsoDate());
   const [hora, setHora] = useState(initialRegistro?.hora || '');
-  const [personaIdState, setPersonaIdState] = useState(
-    initialRegistro?.personaId || personas[0]?.id || ''
+  const [actividadIdState, setActividadIdState] = useState(
+    initialRegistro?.actividadId || actividades[0]?.id || ''
   );
   const [descripcion, setDescripcion] = useState(initialRegistro?.descripcion || '');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const personaId = selectedPersonaOverride || personaIdState || personas[0]?.id || '';
+  const actividadId = selectedActividadOverride || actividadIdState || actividades[0]?.id || '';
 
-  const selectedPersona = personas.find((p) => p.id === personaId);
-  const isHistoricalOrphanPersona =
+  const selectedActividad = actividades.find((item) => item.id === actividadId);
+  const isHistoricalOrphanActividad =
     isEditing &&
-    initialRegistro?.personaId &&
-    personaId === initialRegistro.personaId &&
-    !selectedPersona;
+    initialRegistro?.actividadId &&
+    actividadId === initialRegistro.actividadId &&
+    !selectedActividad;
 
-  const handlePersonaChange = (nextId) => {
-    onClearPersonaOverride();
-    setPersonaIdState(nextId);
+  const handleActividadChange = (nextId) => {
+    onClearActividadOverride();
+    setActividadIdState(nextId);
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
 
-    const personaNombre = selectedPersona
-      ? selectedPersona.nombre
-      : isHistoricalOrphanPersona
-        ? initialRegistro.personaNombre
+    const actividadNombre = selectedActividad
+      ? selectedActividad.nombre
+      : isHistoricalOrphanActividad
+        ? initialRegistro.actividadNombre
         : '';
 
     const validation = validateRegistroPayload({
       fecha,
       hora,
-      personaId,
-      personaNombre,
+      actividadId,
+      actividadNombre,
       descripcion,
     });
 
@@ -139,51 +139,50 @@ function RegistroForm({
         <div>
           <div className="flex items-center justify-between mb-1">
             <label
-              htmlFor="registro-persona"
+              htmlFor="registro-actividad"
               className="block text-sm font-medium text-slate-700"
             >
-              Con quién <span aria-hidden="true" className="text-red-500">*</span>
+              Qué se hizo <span aria-hidden="true" className="text-red-500">*</span>
             </label>
-            {selectedPersona && (
+            {selectedActividad && (
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
                 <span
                   className="w-2.5 h-2.5 rounded-full"
-                  style={{ backgroundColor: selectedPersona.colorEtiqueta }}
+                  style={{ backgroundColor: selectedActividad.colorEtiqueta }}
                   aria-hidden="true"
                 />
-                {selectedPersona.alias || selectedPersona.nombre}
+                {selectedActividad.nombre}
               </span>
             )}
           </div>
 
           <div className="flex items-stretch gap-2">
             <div className="relative flex-1">
-              <Users
+              <Tag
                 className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <select
-                id="registro-persona"
-                name="personaId"
+                id="registro-actividad"
+                name="actividadId"
                 required
-                value={personaId}
-                onChange={(e) => handlePersonaChange(e.target.value)}
+                value={actividadId}
+                onChange={(e) => handleActividadChange(e.target.value)}
                 className="hmfk-input w-full min-h-12 rounded-xl border border-slate-300 bg-white ps-10 pe-8 py-2 text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
               >
                 <option value="" disabled>
-                  {personas.length === 0
-                    ? 'Añade una persona con el botón +'
-                    : 'Selecciona una persona'}
+                  {actividades.length === 0
+                    ? 'Añade una opción con el botón +'
+                    : 'Selecciona qué se hizo'}
                 </option>
-                {isHistoricalOrphanPersona && (
-                  <option value={initialRegistro.personaId}>
-                    {initialRegistro.personaNombre} (eliminada)
+                {isHistoricalOrphanActividad && (
+                  <option value={initialRegistro.actividadId}>
+                    {initialRegistro.actividadNombre} (eliminada)
                   </option>
                 )}
-                {personas.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nombre}
-                    {p.alias ? ` (${p.alias})` : ''}
+                {actividades.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.nombre}
                   </option>
                 ))}
               </select>
@@ -191,23 +190,23 @@ function RegistroForm({
 
             <button
               type="button"
-              onClick={onOpenAddPersona}
-              aria-label="Añadir nueva persona"
-              title="Añadir nueva persona"
+              onClick={onOpenAddActividad}
+              aria-label="Añadir nueva opción en Qué se hizo"
+              title="Añadir nueva opción en Qué se hizo"
               className="shrink-0 min-w-12 min-h-12 inline-flex items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors cursor-pointer"
             >
               <Plus className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
-          {personas.length === 0 && (
+          {actividades.length === 0 && (
             <button
               type="button"
-              onClick={onOpenAddPersona}
+              onClick={onOpenAddActividad}
               className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer"
             >
-              <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
-              Crear mi primera persona ahora sin perder este formulario
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              Añadir tu primera opción sin perder este formulario
             </button>
           )}
         </div>
@@ -262,24 +261,24 @@ export function AddRegistroModal({
   open,
   defaultDate,
   initialRegistro = null,
-  personas = [],
+  actividades = [],
   onClose,
   onSave,
-  onCreatePersona,
+  onCreateActividad,
 }) {
   const isEditing = Boolean(initialRegistro?.id);
-  const [showAddPersona, setShowAddPersona] = useState(false);
-  const [createdPersonaId, setCreatedPersonaId] = useState('');
+  const [showAddActividad, setShowAddActividad] = useState(false);
+  const [createdActividadId, setCreatedActividadId] = useState('');
 
   const handleClose = () => {
-    setCreatedPersonaId('');
+    setCreatedActividadId('');
     onClose();
   };
 
-  const handleQuickCreatePersona = async (personaData) => {
-    const created = await onCreatePersona(personaData);
+  const handleQuickCreateActividad = async (actividadData) => {
+    const created = await onCreateActividad(actividadData);
     if (created?.id) {
-      setCreatedPersonaId(created.id);
+      setCreatedActividadId(created.id);
     }
   };
 
@@ -298,20 +297,20 @@ export function AddRegistroModal({
             key={formKey}
             defaultDate={defaultDate}
             initialRegistro={initialRegistro}
-            personas={personas}
+            actividades={actividades}
             onClose={handleClose}
             onSave={onSave}
-            onOpenAddPersona={() => setShowAddPersona(true)}
-            selectedPersonaOverride={createdPersonaId}
-            onClearPersonaOverride={() => setCreatedPersonaId('')}
+            onOpenAddActividad={() => setShowAddActividad(true)}
+            selectedActividadOverride={createdActividadId}
+            onClearActividadOverride={() => setCreatedActividadId('')}
           />
         )}
       </ModalDialog>
 
-      <AddPersonaModal
-        open={showAddPersona}
-        onClose={() => setShowAddPersona(false)}
-        onSave={handleQuickCreatePersona}
+      <AddActividadModal
+        open={showAddActividad}
+        onClose={() => setShowAddActividad(false)}
+        onSave={handleQuickCreateActividad}
       />
     </>
   );

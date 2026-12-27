@@ -1,4 +1,4 @@
-export const PERSONA_COLORS = [
+export const ETIQUETA_COLORS = [
   { name: 'Índigo', hex: '#4f46e5' },
   { name: 'Violeta', hex: '#7c3aed' },
   { name: 'Azul', hex: '#2563eb' },
@@ -24,7 +24,6 @@ export const WEEKDAYS_FULL = [
 
 export const FIELD_LIMITS = {
   NOMBRE_MAX: 80,
-  ALIAS_MAX: 30,
   DESCRIPCION_MAX: 2000,
   EMAIL_MAX: 254,
   PASSWORD_MIN: 8,
@@ -34,5 +33,5 @@ export const FIELD_LIMITS = {
 export const APP_INFO = {
   name: 'HMFK',
   tagline: 'Registro y Estadísticas Personales',
-  productionUrl: 'http://hmfk.moreausoft.com/',
+  productionUrl: 'https://hmfk.moreausoft.com/',
 };

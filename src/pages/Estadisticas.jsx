@@ -47,13 +47,13 @@ const PERIOD_TABS = [
 
 export function Estadisticas() {
   const { user } = useAuth();
-  const { personas, personasById, veces, loading, error } = useData();
+  const { actividades, actividadesById, veces, loading, error } = useData();
 
   const [mode, setMode] = useState('mensual');
   const [anchorDate, setAnchorDate] = useState(() => new Date());
   const [customStart, setCustomStart] = useState(() => toIsoDate(startOfMonth(new Date())));
   const [customEnd, setCustomEnd] = useState(() => toIsoDate(endOfMonth(new Date())));
-  const [personaFilter, setPersonaFilter] = useState('all');
+  const [actividadFilter, setActividadFilter] = useState('all');
   const [pdfNotice, setPdfNotice] = useState('');
 
   const range = useMemo(
@@ -66,14 +66,14 @@ export function Estadisticas() {
       if (!rec.fecha) return false;
       const inRange = rec.fecha >= range.startIso && rec.fecha <= range.endIso;
       if (!inRange) return false;
-      if (personaFilter !== 'all' && rec.personaId !== personaFilter) return false;
+      if (actividadFilter !== 'all' && rec.actividadId !== actividadFilter) return false;
       return true;
     });
-  }, [veces, range.startIso, range.endIso, personaFilter]);
+  }, [veces, range.startIso, range.endIso, actividadFilter]);
 
   const metrics = useMemo(
-    () => computePeriodMetrics(range, filteredRecords, personasById),
-    [range, filteredRecords, personasById]
+    () => computePeriodMetrics(range, filteredRecords, actividadesById),
+    [range, filteredRecords, actividadesById]
   );
 
   const timelineData = useMemo(
@@ -86,7 +86,7 @@ export function Estadisticas() {
       range,
       metrics,
       records: filteredRecords,
-      personasById,
+      actividadesById,
       userEmail: user?.email,
     });
     setPdfNotice(`Informe descargado: ${fileName}`);
@@ -167,23 +167,22 @@ export function Estadisticas() {
               })}
             </div>
 
-            {/* Filtro opcional por persona */}
+            {/* Filtro opcional por qué se hizo */}
             <div className="flex items-center gap-2">
               <Filter className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
-              <label htmlFor="stats-persona-filter" className="visually-hidden">
-                Filtrar por persona
+              <label htmlFor="stats-actividad-filter" className="visually-hidden">
+                Filtrar por qué se hizo
               </label>
               <select
-                id="stats-persona-filter"
-                value={personaFilter}
-                onChange={(e) => setPersonaFilter(e.target.value)}
+                id="stats-actividad-filter"
+                value={actividadFilter}
+                onChange={(e) => setActividadFilter(e.target.value)}
                 className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-700 focus:border-indigo-500 focus:bg-white outline-none"
               >
-                <option value="all">Todas las personas</option>
-                {personas.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.nombre}
-                    {p.alias ? ` (${p.alias})` : ''}
+                <option value="all">Todo (qué se hizo)</option>
+                {actividades.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.nombre}
                   </option>
                 ))}
               </select>
@@ -299,22 +298,22 @@ export function Estadisticas() {
               <span>Más frecuente</span>
               <Award className="w-4 h-4 text-amber-500" aria-hidden="true" />
             </div>
-            {metrics.personaMasFrecuente ? (
+            {metrics.actividadMasFrecuente ? (
               <>
                 <div className="mt-2 flex items-center gap-2 min-w-0">
                   <span
                     className="w-3 h-3 rounded-full shrink-0"
-                    style={{ backgroundColor: metrics.personaMasFrecuente.color }}
+                    style={{ backgroundColor: metrics.actividadMasFrecuente.color }}
                     aria-hidden="true"
                   />
                   <p className="text-lg sm:text-xl font-bold text-slate-900 truncate">
-                    {metrics.personaMasFrecuente.nombre}
+                    {metrics.actividadMasFrecuente.nombre}
                   </p>
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
-                  {metrics.personaMasFrecuente.cantidad}{' '}
-                  {metrics.personaMasFrecuente.cantidad === 1 ? 'vez' : 'veces'} (
-                  {metrics.personaMasFrecuente.porcentaje}%)
+                  {metrics.actividadMasFrecuente.cantidad}{' '}
+                  {metrics.actividadMasFrecuente.cantidad === 1 ? 'vez' : 'veces'} (
+                  {metrics.actividadMasFrecuente.porcentaje}%)
                 </p>
               </>
             ) : (
@@ -332,7 +331,7 @@ export function Estadisticas() {
             <figcaption className="mb-4">
               <h2 className="text-base font-bold text-slate-900">Evolución temporal</h2>
               <p className="text-xs text-slate-500">
-                Distribución de registros durante {range.label.toLowerCase()}.
+                Distribución de veces durante {range.label.toLowerCase()}.
               </p>
             </figcaption>
 
@@ -376,13 +375,13 @@ export function Estadisticas() {
 
           <figure className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col">
             <figcaption className="mb-4">
-              <h2 className="text-base font-bold text-slate-900">Distribución por persona</h2>
+              <h2 className="text-base font-bold text-slate-900">Distribución por qué se hizo</h2>
               <p className="text-xs text-slate-500">
                 Proporción de registros dentro del filtro activo.
               </p>
             </figcaption>
 
-            {metrics.distribucionPersonas.length === 0 ? (
+            {metrics.distribucionActividades.length === 0 ? (
               <div className="flex-1 min-h-56 flex items-center justify-center text-sm text-slate-400 text-center">
                 No hay registros en este periodo para mostrar distribución.
               </div>
@@ -392,15 +391,15 @@ export function Estadisticas() {
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
-                        data={metrics.distribucionPersonas}
+                        data={metrics.distribucionActividades}
                         dataKey="cantidad"
                         nameKey="nombre"
                         innerRadius={52}
                         outerRadius={78}
                         paddingAngle={3}
                       >
-                        {metrics.distribucionPersonas.map((entry) => (
-                          <Cell key={entry.personaId || entry.nombre} fill={entry.color} />
+                        {metrics.distribucionActividades.map((entry) => (
+                          <Cell key={entry.actividadId || entry.nombre} fill={entry.color} />
                         ))}
                       </Pie>
                       <Tooltip
@@ -419,9 +418,9 @@ export function Estadisticas() {
                 </div>
 
                 <ul className="space-y-2 border-t border-slate-100 pt-3">
-                  {metrics.distribucionPersonas.map((entry) => (
+                  {metrics.distribucionActividades.map((entry) => (
                     <li
-                      key={entry.personaId || entry.nombre}
+                      key={entry.actividadId || entry.nombre}
                       className="flex items-center justify-between text-xs sm:text-sm"
                     >
                       <span className="flex items-center gap-2 min-w-0">
@@ -486,7 +485,7 @@ export function Estadisticas() {
                       Hora
                     </th>
                     <th scope="col" className="px-5 py-3">
-                      Persona
+                      Qué se hizo
                     </th>
                     <th scope="col" className="px-5 py-3">
                       Observaciones
@@ -495,9 +494,10 @@ export function Estadisticas() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredRecords.map((rec) => {
-                    const personaMeta = personasById.get(rec.personaId);
-                    const color = personaMeta?.colorEtiqueta || '#4f46e5';
-                    const displayName = personaMeta?.nombre || rec.personaNombre || 'Sin nombre';
+                    const actMeta = rec.actividadId ? actividadesById.get(rec.actividadId) : null;
+                    const color = actMeta?.colorEtiqueta || '#4f46e5';
+                    const displayName =
+                      actMeta?.nombre || rec.actividadNombre || rec.personaNombre || 'Sin categoría';
 
                     return (
                       <tr key={rec.id} className="hover:bg-slate-50/70">
@@ -514,7 +514,7 @@ export function Estadisticas() {
                             <span className="text-slate-400">—</span>
                           )}
                         </td>
-                        <td data-label="Persona" className="px-5 py-3.5 whitespace-nowrap">
+                        <td data-label="Qué se hizo" className="px-5 py-3.5 whitespace-nowrap">
                           <span className="inline-flex items-center gap-2 font-medium text-slate-800">
                             <span
                               className="w-2.5 h-2.5 rounded-full shrink-0"

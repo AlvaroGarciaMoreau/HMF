@@ -3,7 +3,7 @@ import {
   evaluatePasswordStrength,
   isValidEmail,
   mapFirebaseAuthError,
-  validatePersonaPayload,
+  validateActividadPayload,
   validateRegistroPayload,
 } from '../utils/validation';
 
@@ -23,33 +23,31 @@ describe('validation utilities', () => {
     expect(evaluatePasswordStrength('MuySegura123!').label).toBe('Muy segura');
   });
 
-  it('valida payload de persona y aplica saneado/límites', () => {
-    const ok = validatePersonaPayload({
-      nombre: '  Alex  ',
-      alias: ' A. ',
+  it('valida payload de actividad (Qué se hizo) y aplica saneado/límites', () => {
+    const ok = validateActividadPayload({
+      nombre: '  Romántico  ',
       colorEtiqueta: '#4F46E5',
     });
     expect(ok.valid).toBe(true);
     expect(ok.data).toEqual({
-      nombre: 'Alex',
-      alias: 'A.',
+      nombre: 'Romántico',
       colorEtiqueta: '#4f46e5',
     });
 
     expect(
-      validatePersonaPayload({ nombre: '   ', alias: '', colorEtiqueta: '#4f46e5' }).valid
+      validateActividadPayload({ nombre: '   ', colorEtiqueta: '#4f46e5' }).valid
     ).toBe(false);
     expect(
-      validatePersonaPayload({ nombre: 'Alex', alias: '', colorEtiqueta: 'red' }).valid
+      validateActividadPayload({ nombre: 'Romántico', colorEtiqueta: 'azul' }).valid
     ).toBe(false);
   });
 
-  it('valida payload de registro (veces) con hora opcional', () => {
+  it('valida payload de registro (veces) con qué se hizo y hora opcional', () => {
     const ok = validateRegistroPayload({
       fecha: '2026-12-27',
       hora: '22:30',
-      personaId: 'p1',
-      personaNombre: 'Alex',
+      actividadId: 'a1',
+      actividadNombre: 'Romántico',
       descripcion: 'Noche tranquila en casa',
     });
     expect(ok.valid).toBe(true);
@@ -57,8 +55,8 @@ describe('validation utilities', () => {
     const okSinHora = validateRegistroPayload({
       fecha: '2026-12-27',
       hora: '',
-      personaId: 'p1',
-      personaNombre: 'Alex',
+      actividadId: 'a1',
+      actividadNombre: 'Romántico',
       descripcion: '',
     });
     expect(okSinHora.valid).toBe(true);
@@ -67,8 +65,8 @@ describe('validation utilities', () => {
       validateRegistroPayload({
         fecha: '27-12-2026',
         hora: '',
-        personaId: 'p1',
-        personaNombre: 'Alex',
+        actividadId: 'a1',
+        actividadNombre: 'Romántico',
       }).valid
     ).toBe(false);
 
@@ -76,8 +74,8 @@ describe('validation utilities', () => {
       validateRegistroPayload({
         fecha: '2026-12-27',
         hora: '25:99',
-        personaId: 'p1',
-        personaNombre: 'Alex',
+        actividadId: 'a1',
+        actividadNombre: 'Romántico',
       }).valid
     ).toBe(false);
   });

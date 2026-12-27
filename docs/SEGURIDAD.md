@@ -28,17 +28,17 @@ La privacidad de los registros personales es un requisito crítico de HMFK. La s
 
 Las reglas de Firestore fueron diseñadas bajo principio de mínimo privilegio y auditadas contra el checklist de seguridad (evitando *update bypass*, escalada de privilegios y abuso de almacenamiento):
 
-- **Denegación por defecto:** cualquier ruta fuera de `users/{userId}` y sus subcolecciones `personas` y `veces` está bloqueada (`allow read, write: if false`).
+- **Denegación por defecto:** cualquier ruta fuera de `users/{userId}` y sus subcolecciones `actividades` y `veces` está bloqueada (`allow read, write: if false`). La antigua subcolección `personas` queda bloqueada para escritura (solo lectura/limpieza de pruebas anteriores).
 - **Aislamiento estricto por UID + email verificado:** `request.auth != null && request.auth.uid == userId && request.auth.token.email_verified == true`.
 - **Bloqueo de enumeración de usuarios:** `allow list: if false` en `/users`.
 - **Anti-suplantación de email:** en `users/{userId}`, el campo `email` debe coincidir exactamente con `request.auth.token.email`.
 - **Paridad de validación `create` vs `update`:**
   - Lista cerrada de campos permitidos (`keys().hasOnly(...)`) y obligatorios (`keys().hasAll(...)`).
   - Validación estricta de tipos (`is string`, `is timestamp`) y formatos mediante expresiones regulares (`fecha` ISO `YYYY-MM-DD`, `hora` 24h `HH:MM` o vacío, `colorEtiqueta` `#RRGGBB`).
-  - Integridad referencial: al crear una `vez` o cambiar su `personaId`, se comprueba con `exists(...)` que la persona pertenece al mismo usuario.
+  - Integridad referencial: al crear una `vez` o cambiar su `actividadId`, se comprueba con `exists(...)` que la opción pertenece al mismo usuario.
   - Inmutabilidad de `createdAt`: igual a `request.time` en `create`, prohibido alterarlo en `update`.
 - **Protección contra abuso de almacenamiento (DoS):**
-  - Límites máximos de longitud en todos los campos (`nombre <= 80`, `alias <= 30`, `descripcion <= 2000`, `email <= 254`).
+  - Límites máximos de longitud en todos los campos (`nombre <= 80`, `descripcion <= 2000`, `email <= 254`).
 
 ### Pruebas automáticas de reglas
 La suite [src/test/firestore.rules.test.js](../src/test/firestore.rules.test.js) verifica con `@firebase/rules-unit-testing`:

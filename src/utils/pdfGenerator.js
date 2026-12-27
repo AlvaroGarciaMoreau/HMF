@@ -8,7 +8,7 @@ import { formatShortDateEs } from './dateUtils';
  * Genera y descarga un informe PDF en español con el resumen estadístico
  * y el detalle completo de los registros del periodo seleccionado.
  */
-export function generateStatsPdf({ range, metrics, records, personasById, userEmail }) {
+export function generateStatsPdf({ range, metrics, records, actividadesById, userEmail }) {
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -48,7 +48,7 @@ export function generateStatsPdf({ range, metrics, records, personasById, userEm
     { label: 'Media mensual', value: String(metrics.mediaMensual) },
     {
       label: 'Más frecuente',
-      value: metrics.personaMasFrecuente ? metrics.personaMasFrecuente.nombre : '—',
+      value: metrics.actividadMasFrecuente ? metrics.actividadMasFrecuente.nombre : '—',
     },
   ];
 
@@ -72,19 +72,18 @@ export function generateStatsPdf({ range, metrics, records, personasById, userEm
 
   let nextY = kpiY + 28;
 
-  // Tabla 1: Distribución por persona
+  // Tabla 1: Distribución por qué se hizo
   doc.setTextColor(15, 23, 42);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
-  doc.text('Resumen por persona', 14, nextY);
+  doc.text('Resumen por qué se hizo', 14, nextY);
 
-  if (metrics.distribucionPersonas.length > 0) {
+  if (metrics.distribucionActividades.length > 0) {
     autoTable(doc, {
       startY: nextY + 3,
-      head: [['Persona', 'Alias', 'Veces', 'Porcentaje']],
-      body: metrics.distribucionPersonas.map((item) => [
+      head: [['Qué se hizo', 'Veces', 'Porcentaje']],
+      body: metrics.distribucionActividades.map((item) => [
         item.nombre,
-        item.alias || '—',
         String(item.cantidad),
         `${item.porcentaje}%`,
       ]),
@@ -127,10 +126,10 @@ export function generateStatsPdf({ range, metrics, records, personasById, userEm
   if (records.length > 0) {
     autoTable(doc, {
       startY: nextY + 3,
-      head: [['Fecha', 'Hora', 'Persona', 'Observaciones']],
+      head: [['Fecha', 'Hora', 'Qué se hizo', 'Observaciones']],
       body: records.map((rec) => {
-        const personaMeta = personasById?.get(rec.personaId);
-        const nombre = personaMeta?.nombre || rec.personaNombre || 'Sin nombre';
+        const actMeta = rec.actividadId ? actividadesById?.get(rec.actividadId) : null;
+        const nombre = actMeta?.nombre || rec.actividadNombre || rec.personaNombre || 'Sin categoría';
         return [
           formatShortDateEs(rec.fecha),
           rec.hora || '—',
@@ -153,7 +152,7 @@ export function generateStatsPdf({ range, metrics, records, personasById, userEm
       columnStyles: {
         0: { cellWidth: 24 },
         1: { cellWidth: 18 },
-        2: { cellWidth: 34 },
+        2: { cellWidth: 38 },
         3: { cellWidth: 'auto' },
       },
       alternateRowStyles: {

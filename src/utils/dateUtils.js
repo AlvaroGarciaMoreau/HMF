@@ -255,7 +255,7 @@ export function buildTimelineSeries(mode, range, records) {
 /**
  * Calcula métricas resumidas (total, media semanal, media mensual y días activos) para un periodo.
  */
-export function computePeriodMetrics(range, records, personasById) {
+export function computePeriodMetrics(range, records, actividadesById) {
   const total = records.length;
   const totalDays = Math.max(1, differenceInCalendarDays(range.end, range.start) + 1);
   const weeks = Math.max(1, totalDays / 7);
@@ -263,32 +263,31 @@ export function computePeriodMetrics(range, records, personasById) {
 
   const uniqueDays = new Set(records.map((r) => r.fecha)).size;
 
-  const byPersonMap = new Map();
+  const byActividadMap = new Map();
   for (const rec of records) {
-    const key = rec.personaId || rec.personaNombre || 'desconocido';
-    const personaMeta = personasById?.get(rec.personaId);
-    const existing = byPersonMap.get(key);
+    const actId = rec.actividadId || rec.actividadNombre || rec.personaNombre || 'sin-categoria';
+    const actMeta = rec.actividadId ? actividadesById?.get(rec.actividadId) : null;
+    const existing = byActividadMap.get(actId);
     if (existing) {
       existing.cantidad += 1;
     } else {
-      byPersonMap.set(key, {
-        personaId: rec.personaId,
-        nombre: personaMeta?.nombre || rec.personaNombre || 'Sin nombre',
-        alias: personaMeta?.alias || '',
-        color: personaMeta?.colorEtiqueta || '#4f46e5',
+      byActividadMap.set(actId, {
+        actividadId: rec.actividadId || actId,
+        nombre: actMeta?.nombre || rec.actividadNombre || rec.personaNombre || 'Sin categoría',
+        color: actMeta?.colorEtiqueta || '#4f46e5',
         cantidad: 1,
       });
     }
   }
 
-  const distribucionPersonas = Array.from(byPersonMap.values())
+  const distribucionActividades = Array.from(byActividadMap.values())
     .sort((a, b) => b.cantidad - a.cantidad)
     .map((item) => ({
       ...item,
       porcentaje: total > 0 ? Math.round((item.cantidad / total) * 1000) / 10 : 0,
     }));
 
-  const personaMasFrecuente = distribucionPersonas[0] || null;
+  const actividadMasFrecuente = distribucionActividades[0] || null;
 
   return {
     total,
@@ -296,7 +295,7 @@ export function computePeriodMetrics(range, records, personasById) {
     uniqueDays,
     mediaSemanal: Number((total / weeks).toFixed(2)),
     mediaMensual: Number((total / months).toFixed(2)),
-    distribucionPersonas,
-    personaMasFrecuente,
+    distribucionActividades,
+    actividadMasFrecuente,
   };
 }

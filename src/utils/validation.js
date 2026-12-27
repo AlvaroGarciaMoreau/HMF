@@ -38,24 +38,17 @@ export function evaluatePasswordStrength(password) {
   return { checks, score, isStrong, label };
 }
 
-export function validatePersonaPayload({ nombre, alias = '', colorEtiqueta }) {
+export function validateActividadPayload({ nombre, colorEtiqueta }) {
   const cleanNombre = sanitizeText(nombre, FIELD_LIMITS.NOMBRE_MAX);
-  const cleanAlias = sanitizeText(alias, FIELD_LIMITS.ALIAS_MAX);
   const cleanColor = typeof colorEtiqueta === 'string' ? colorEtiqueta.trim().toLowerCase() : '';
 
   if (!cleanNombre) {
-    return { valid: false, error: 'Introduce el nombre de la persona.' };
+    return { valid: false, error: 'Introduce qué se hizo (por ejemplo, En casa, Escapada...).' };
   }
   if (cleanNombre.length > FIELD_LIMITS.NOMBRE_MAX) {
     return {
       valid: false,
       error: `El nombre no puede superar ${FIELD_LIMITS.NOMBRE_MAX} caracteres.`,
-    };
-  }
-  if (cleanAlias.length > FIELD_LIMITS.ALIAS_MAX) {
-    return {
-      valid: false,
-      error: `El alias no puede superar ${FIELD_LIMITS.ALIAS_MAX} caracteres.`,
     };
   }
   if (!HEX_COLOR_REGEX.test(cleanColor)) {
@@ -66,17 +59,22 @@ export function validatePersonaPayload({ nombre, alias = '', colorEtiqueta }) {
     valid: true,
     data: {
       nombre: cleanNombre,
-      alias: cleanAlias,
       colorEtiqueta: cleanColor,
     },
   };
 }
 
-export function validateRegistroPayload({ fecha, hora = '', personaId, personaNombre, descripcion = '' }) {
+export function validateRegistroPayload({
+  fecha,
+  hora = '',
+  actividadId,
+  actividadNombre,
+  descripcion = '',
+}) {
   const cleanFecha = typeof fecha === 'string' ? fecha.trim() : '';
   const cleanHora = typeof hora === 'string' ? hora.trim() : '';
-  const cleanPersonaId = typeof personaId === 'string' ? personaId.trim() : '';
-  const cleanPersonaNombre = sanitizeText(personaNombre, FIELD_LIMITS.NOMBRE_MAX);
+  const cleanActividadId = typeof actividadId === 'string' ? actividadId.trim() : '';
+  const cleanActividadNombre = sanitizeText(actividadNombre, FIELD_LIMITS.NOMBRE_MAX);
   const cleanDescripcion = sanitizeText(descripcion, FIELD_LIMITS.DESCRIPCION_MAX);
 
   if (!ISO_DATE_REGEX.test(cleanFecha)) {
@@ -85,8 +83,11 @@ export function validateRegistroPayload({ fecha, hora = '', personaId, personaNo
   if (cleanHora !== '' && !TIME_24H_REGEX.test(cleanHora)) {
     return { valid: false, error: 'La hora debe tener el formato HH:MM (24h) o quedar vacía.' };
   }
-  if (!cleanPersonaId || !cleanPersonaNombre) {
-    return { valid: false, error: 'Selecciona con quién fue el registro o añade una nueva persona.' };
+  if (!cleanActividadId || !cleanActividadNombre) {
+    return {
+      valid: false,
+      error: 'Selecciona qué se hizo o añade una nueva opción con el botón +.',
+    };
   }
   if (cleanDescripcion.length > FIELD_LIMITS.DESCRIPCION_MAX) {
     return {
@@ -100,8 +101,8 @@ export function validateRegistroPayload({ fecha, hora = '', personaId, personaNo
     data: {
       fecha: cleanFecha,
       hora: cleanHora,
-      personaId: cleanPersonaId,
-      personaNombre: cleanPersonaNombre,
+      actividadId: cleanActividadId,
+      actividadNombre: cleanActividadNombre,
       descripcion: cleanDescripcion,
     },
   };

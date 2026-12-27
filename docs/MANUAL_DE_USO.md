@@ -1,6 +1,6 @@
 # Manual de Uso — HMFK
 
-Bienvenido a **HMFK**, tu aplicación privada de registro y estadísticas personales en español. Este manual explica paso a paso cómo crear tu cuenta, registrar eventos diarios, gestionar personas, analizar estadísticas y descargar informes en PDF.
+Bienvenido a **HMFK**, tu aplicación privada de registro y estadísticas personales en español. Este manual explica paso a paso cómo crear tu cuenta, contabilizar tus registros diarios indicando **qué se hizo**, analizar estadísticas y descargar informes en PDF.
 
 ---
 
@@ -36,15 +36,15 @@ Bienvenido a **HMFK**, tu aplicación privada de registro y estadísticas person
 ### 2.1 Navegación por el calendario
 - El calendario se muestra completamente en **español** con semanas de **lunes (L) a domingo (D)**.
 - Usa las flechas **`<`** y **`>`** para cambiar de mes, o el botón **Hoy** para volver inmediatamente a la fecha actual.
-- En la esquina superior derecha verás el resumen de cuántas veces llevas registradas en el mes visible.
+- En la esquina superior derecha verás cuántas veces llevas registradas en el mes visible.
 - Cada día con registros muestra:
-  - Una **insignia numérica** con el total de registros de ese día.
-  - **Puntos de color** correspondientes a las etiquetas de las personas asociadas.
+  - Una **insignia numérica** con el total de veces de ese día.
+  - **Puntos de color** correspondientes a las etiquetas de «Qué se hizo».
 
 ### 2.2 Ver, editar y eliminar registros de un día
 1. Pulsa sobre cualquier día del calendario.
 2. En el panel **Registros del día seleccionado** (a la derecha en escritorio o debajo en móvil) verás cada anotación con:
-   - Nombre y alias de la persona con su color identificativo.
+   - Etiqueta de **Qué se hizo** con su color identificativo.
    - Hora del registro (si se indicó).
    - Observaciones completas.
 3. Para **editar** un registro, pulsa el icono del **lápiz**, modifica los datos y pulsa **Actualizar registro**.
@@ -55,16 +55,16 @@ Bienvenido a **HMFK**, tu aplicación privada de registro y estadísticas person
 2. Completa el formulario:
    - **Cuándo (fecha):** se preselecciona automáticamente el día activo en el calendario (puedes cambiarlo).
    - **Hora (opcional):** selecciona la hora si deseas llevar control horario.
-   - **Con quién:** elige una persona de tu lista.
-     - Si la persona todavía no existe, pulsa el botón **`+`** situado junto al selector: se abrirá una mini-ventana para crearla al instante **sin perder la fecha, hora ni descripción que ya hayas escrito**.
+   - **Qué se hizo:** elige una opción de tu desplegable.
+     - Si la opción todavía no existe, pulsa el botón **`+`** situado junto al desplegable: se abrirá una mini-ventana para añadirla al instante **sin salir del formulario ni perder la fecha, hora ni observaciones**.
    - **Descripción / Observaciones:** añade tus notas personales (hasta 2.000 caracteres).
 3. Pulsa **Guardar registro**. El calendario y las estadísticas se actualizarán al instante en tiempo real.
 
-### 2.4 Gestionar personas
-Desde la tarjeta **Personas** en la pantalla de Calendario puedes:
-- Crear nuevas personas (**Nueva**), asignando nombre, alias opcional (por ejemplo `A.`) y color de etiqueta.
-- Editar su nombre, alias o color en cualquier momento.
-- Eliminar personas que ya no necesites (los registros históricos anteriores conservarán el nombre guardado para no perder trazabilidad).
+### 2.4 Gestionar opciones de «Qué se hizo»
+Desde la tarjeta **Qué se hizo** en la pantalla de Calendario puedes:
+- Crear nuevas opciones (**Nueva**) con nombre y color de etiqueta.
+- Editar su nombre o color en cualquier momento.
+- Eliminar opciones que ya no necesites (los registros históricos anteriores conservarán su texto para no perder trazabilidad).
 
 ---
 
@@ -79,22 +79,22 @@ Accede desde **Estadísticas** en el menú lateral (escritorio) o en la barra in
   - **Anual:** los 12 meses del año seleccionado.
   - **Por fechas:** rango libre indicando fecha **Desde** y **Hasta**.
 - **Flechas de periodo y botón Actual:** navega rápidamente a semanas, meses o años anteriores y vuelve al periodo en curso.
-- **Filtro por persona:** muestra todas las personas o filtra las métricas, gráficos y tabla por una persona concreta.
+- **Filtro por «Qué se hizo»:** muestra todos los registros o filtra métricas, gráficos y tabla por una opción concreta.
 
 ### 3.2 Indicadores y gráficos
-- **Tarjetas KPI:** Total de veces (y días distintos), media semanal, media mensual proyectada y persona más frecuente del periodo.
+- **Tarjetas KPI:** Total de veces (y días distintos), media semanal, media mensual proyectada y la opción de **Qué se hizo** más frecuente del periodo.
 - **Gráfico de evolución temporal:** barras interactivas por día, semana o mes según el rango elegido.
-- **Gráfico circular (donut):** proporción por persona con leyenda de cantidades y porcentajes.
-- **Tabla de detalle:** lista cronológica de todas las anotaciones incluidas en el filtro actual (se transforma automáticamente en tarjetas legibles en teléfonos móviles).
+- **Gráfico circular (donut):** distribución por **Qué se hizo** con leyenda de cantidades y porcentajes.
+- **Tabla de detalle:** lista cronológica de todas las anotaciones incluidas en el filtro actual (se transforma automáticamente en tarjetas legibles en móviles).
 
 ### 3.3 Exportar informe en PDF
-1. Ajusta el periodo y el filtro de persona que desees incluir.
+1. Ajusta el periodo y el filtro que desees incluir.
 2. Pulsa el botón flotante oscuro con icono de impresora (**Exportar PDF**) en la esquina inferior derecha (o el botón **Generar PDF** en escritorio).
 3. Se descargará automáticamente un archivo `hmfk-informe-AAAA-MM-DD_AAAA-MM-DD.pdf` con:
-   - Portada/cabecera con el rango de fechas en español y fecha de generación.
-   - Tarjetas numéricas de resumen (total, medias y persona más frecuente).
-   - Tabla de resumen por persona.
-   - Tabla detallada con fecha, hora, persona y observaciones de cada registro.
+   - Encabezado con el rango de fechas en español y fecha de generación.
+   - Tarjetas numéricas de resumen (total, medias y opción más frecuente).
+   - Tabla de resumen por **Qué se hizo**.
+   - Tabla detallada con fecha, hora, qué se hizo y observaciones de cada registro.
 
 ---
 
@@ -102,7 +102,7 @@ Accede desde **Estadísticas** en el menú lateral (escritorio) o en la barra in
 
 - **¿Puede otra persona ver mis datos?**
   No. Cada cuenta almacena su información de forma aislada bajo su propio identificador (`uid`) y las reglas de servidor de Firestore bloquean cualquier intento de lectura o escritura ajeno.
-- **¿Por qué no puedo entrar justo tras registrarme?**
-  Porque la verificación de correo es obligatoria por seguridad. Abre el enlace recibido por correo y pulsa **Comprobar verificación**.
+- **¿Por qué no puedo entrar justo tras registrarme con correo y contraseña?**
+  Porque la verificación de correo es obligatoria por seguridad. Abre el enlace recibido por correo y pulsa **Comprobar verificación** (o inicia sesión directamente con Google).
 - **¿Funciona bien en móvil?**
   Sí. La aplicación está diseñada *mobile-first*, con barra inferior de navegación, botones flotantes cómodos para el pulgar, formularios tipo *bottom sheet* y tablas adaptativas.

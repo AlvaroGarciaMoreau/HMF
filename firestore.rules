@@ -5,12 +5,13 @@ rules_version = '2';
 // ===============================================================
 //
 // Access Model:
-//   - Firebase Authentication (Email/Password) with mandatory verified email
-//     (`request.auth.token.email_verified == true`).
+//   - Firebase Authentication (Email/Password or Google) with mandatory verified
+//     email (`request.auth.token.email_verified == true`).
 //   - Strict per-user isolation under `users/{userId}/...`.
 //   - No public reads or writes; no cross-user access; no root `/users` listing.
 //   - Note: `users/{userId}` stores optional profile metadata; subcollections
-//     `personas` and `veces` are scoped directly to the verified owner's UID.
+//     `actividades`, `veces`, and deprecated `personas` are scoped directly to
+//     the verified owner's UID.
 //
 // Collection: users/{userId}
 // Document ID: Firebase Auth UID (`request.auth.uid`)
@@ -20,13 +21,12 @@ rules_version = '2';
 //   - createdAt: timestamp (required, == request.time on create, immutable on update)
 //   - updatedAt: timestamp (optional, == request.time when present; cannot be removed once set)
 //
-// Subcollection: users/{userId}/personas/{personaId}
-// Document ID: Auto-generated or owner-defined ID
+// Subcollection: users/{userId}/actividades/{actividadId}
+// Document ID: Auto-generated or owner-defined ID ("Qué se hizo")
 // Operations: get, list, create, update, delete (owner w/ verified email).
-// Queries supported: full collection reads, `orderBy('nombre')`, `orderBy('createdAt')`.
+// Queries supported: full collection reads, `orderBy('nombre', 'asc')`, `orderBy('createdAt')`.
 // Fields:
 //   - nombre: string (required, 1..80 chars, non-blank after trim)
-//   - alias: string (required, 0..30 chars, empty string allowed)
 //   - colorEtiqueta: string (required, exact hex `#RRGGBB`)
 //   - createdAt: timestamp (required, == request.time on create, immutable on update)
 //   - updatedAt: timestamp (optional, == request.time when present; cannot be removed once set)
@@ -35,18 +35,22 @@ rules_version = '2';
 // Document ID: Auto-generated ID
 // Operations: get, list, create, update, delete (owner w/ verified email).
 // Queries supported: date range filters (`fecha >= ...`, `fecha <= ...`),
+//   `orderBy('fecha', 'desc')`,
 //   `orderBy('fecha', 'desc')` + `orderBy('createdAt', 'desc')`,
-//   `where('personaId', '==', ...)` + `orderBy('fecha', 'desc')`.
+//   `where('actividadId', '==', ...)` + `orderBy('fecha', 'desc')`.
 // Fields:
 //   - fecha: string (required, ISO date format `YYYY-MM-DD`; format-validated only)
 //   - hora: string (required, empty string `""` or 24h `HH:MM`)
-//   - personaId: string (required, 1..128 chars, non-blank, no `/` or `.`/`..`;
-//       must reference an existing `users/{userId}/personas/{personaId}` on create
-//       and whenever changed on update)
-//   - personaNombre: string (required, 1..80 chars, non-blank after trim; denormalized)
+//   - actividadId: string (required, 1..128 chars, non-blank, no `/` or `.`/`..`;
+//       must reference an existing `users/{userId}/actividades/{actividadId}` on
+//       create and whenever changed or migrated on update)
+//   - actividadNombre: string (required, 1..80 chars, non-blank after trim; denormalized)
 //   - descripcion: string (required, 0..2000 chars, empty string allowed)
 //   - createdAt: timestamp (required, == request.time on create, immutable on update)
 //   - updatedAt: timestamp (optional, == request.time when present; cannot be removed once set)
+//
+// Subcollection (DEPRECATED LEGACY): users/{userId}/personas/{personaId}
+// Operations: get, list, delete (owner w/ verified email for cleanup); create, update DENIED.
 //
 // ===============================================================
 
@@ -132,17 +136,17 @@ service cloud.firestore {
         );
     }
 
-    // Validate personaId format and block path traversal characters before exists() lookup.
-    function isValidPersonaId(personaId) {
-      return isNonBlankString(personaId, 1, 128)
-        && personaId.matches('^[^/]+$')
-        && personaId != '.'
-        && personaId != '..';
+    // Validate actividadId format and block path traversal characters before exists() lookup.
+    function isValidActividadId(actividadId) {
+      return isNonBlankString(actividadId, 1, 128)
+        && actividadId.matches('^[^/]+$')
+        && actividadId != '.'
+        && actividadId != '..';
     }
 
-    // Verify that the referenced persona exists in the same owner's subcollection.
-    function personaExists(userId, personaId) {
-      return exists(/databases/$(database)/documents/users/$(userId)/personas/$(personaId));
+    // Verify that the referenced actividad exists in the same owner's subcollection.
+    function actividadExists(userId, actividadId) {
+      return exists(/databases/$(database)/documents/users/$(userId)/actividades/$(actividadId));
     }
 
     // Timestamp lifecycle helpers.
@@ -164,7 +168,7 @@ service cloud.firestore {
 
     function isValidOptionalUpdatedAtOnUpdate(data) {
       return (!('updatedAt' in data) && !('updatedAt' in resource.data))
-        || (data.updatedAt is timestamp && data.updatedAt == request.time);
+        || ('updatedAt' in data && data.updatedAt is timestamp && data.updatedAt == request.time);
     }
 
     // ===============================================================
@@ -184,12 +188,10 @@ service cloud.firestore {
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
-    function isValidPersona(data) {
-      return hasOnlyAllowedFields(['nombre', 'alias', 'colorEtiqueta', 'createdAt', 'updatedAt'])
-        && hasRequiredFields(['nombre', 'alias', 'colorEtiqueta', 'createdAt'])
+    function isValidActividad(data) {
+      return hasOnlyAllowedFields(['nombre', 'colorEtiqueta', 'createdAt', 'updatedAt'])
+        && hasRequiredFields(['nombre', 'colorEtiqueta', 'createdAt'])
         && isNonBlankString(data.nombre, 1, 80)
-        && data.alias is string
-        && data.alias.size() <= 30
         && isValidHexColor(data.colorEtiqueta)
         && data.createdAt is timestamp
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
@@ -199,8 +201,8 @@ service cloud.firestore {
       return hasOnlyAllowedFields([
           'fecha',
           'hora',
-          'personaId',
-          'personaNombre',
+          'actividadId',
+          'actividadNombre',
           'descripcion',
           'createdAt',
           'updatedAt'
@@ -208,15 +210,15 @@ service cloud.firestore {
         && hasRequiredFields([
           'fecha',
           'hora',
-          'personaId',
-          'personaNombre',
+          'actividadId',
+          'actividadNombre',
           'descripcion',
           'createdAt'
         ])
         && isValidIsoDate(data.fecha)
         && isValidOptionalTime(data.hora)
-        && isValidPersonaId(data.personaId)
-        && isNonBlankString(data.personaNombre, 1, 80)
+        && isValidActividadId(data.actividadId)
+        && isNonBlankString(data.actividadNombre, 1, 80)
         && data.descripcion is string
         && data.descripcion.size() <= 2000
         && data.createdAt is timestamp
@@ -246,19 +248,19 @@ service cloud.firestore {
 
       allow delete: if isVerifiedOwner(userId);
 
-      // Owner's registered personas
-      match /personas/{personaId} {
+      // Owner's registered actividades ("Qué se hizo")
+      match /actividades/{actividadId} {
         allow get, list: if isVerifiedOwner(userId);
 
         allow create: if isVerifiedOwner(userId)
           && uidUnchanged()
-          && isValidPersona(request.resource.data)
+          && isValidActividad(request.resource.data)
           && isValidCreatedAtOnCreate(request.resource.data)
           && isValidOptionalUpdatedAtOnCreate(request.resource.data);
 
         allow update: if isVerifiedOwner(userId)
           && uidNotModified()
-          && isValidPersona(request.resource.data)
+          && isValidActividad(request.resource.data)
           && isValidCreatedAtOnUpdate(request.resource.data)
           && isValidOptionalUpdatedAtOnUpdate(request.resource.data);
 
@@ -274,7 +276,7 @@ service cloud.firestore {
           && isValidVez(request.resource.data)
           && isValidCreatedAtOnCreate(request.resource.data)
           && isValidOptionalUpdatedAtOnCreate(request.resource.data)
-          && personaExists(userId, request.resource.data.personaId);
+          && actividadExists(userId, request.resource.data.actividadId);
 
         allow update: if isVerifiedOwner(userId)
           && uidNotModified()
@@ -282,11 +284,17 @@ service cloud.firestore {
           && isValidCreatedAtOnUpdate(request.resource.data)
           && isValidOptionalUpdatedAtOnUpdate(request.resource.data)
           && (
-            ('personaId' in resource.data && request.resource.data.personaId == resource.data.personaId)
-            || personaExists(userId, request.resource.data.personaId)
+            ('actividadId' in resource.data && request.resource.data.actividadId == resource.data.actividadId)
+            || actividadExists(userId, request.resource.data.actividadId)
           );
 
         allow delete: if isVerifiedOwner(userId);
+      }
+
+      // Deprecated legacy personas subcollection: read/delete only for cleanup
+      match /personas/{personaId} {
+        allow get, list, delete: if isVerifiedOwner(userId);
+        allow create, update: if false;
       }
     }
 

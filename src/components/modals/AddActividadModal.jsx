@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { ModalDialog } from '../ui/ModalDialog';
-import { FIELD_LIMITS, PERSONA_COLORS } from '../../utils/constants';
-import { validatePersonaPayload } from '../../utils/validation';
+import { ETIQUETA_COLORS, FIELD_LIMITS } from '../../utils/constants';
+import { validateActividadPayload } from '../../utils/validation';
 
-function PersonaForm({ initialPersona, onClose, onSave }) {
-  const isEditing = Boolean(initialPersona?.id);
-  const [nombre, setNombre] = useState(initialPersona?.nombre || '');
-  const [alias, setAlias] = useState(initialPersona?.alias || '');
+function ActividadForm({ initialActividad, onClose, onSave }) {
+  const isEditing = Boolean(initialActividad?.id);
+  const [nombre, setNombre] = useState(initialActividad?.nombre || '');
   const [colorEtiqueta, setColorEtiqueta] = useState(
-    initialPersona?.colorEtiqueta || PERSONA_COLORS[0].hex
+    initialActividad?.colorEtiqueta || ETIQUETA_COLORS[0].hex
   );
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -18,7 +17,7 @@ function PersonaForm({ initialPersona, onClose, onSave }) {
     event.preventDefault();
     setError('');
 
-    const validation = validatePersonaPayload({ nombre, alias, colorEtiqueta });
+    const validation = validateActividadPayload({ nombre, colorEtiqueta });
     if (!validation.valid) {
       setError(validation.error);
       return;
@@ -29,7 +28,7 @@ function PersonaForm({ initialPersona, onClose, onSave }) {
       await onSave(validation.data);
       onClose();
     } catch (err) {
-      setError(err?.message || 'No se pudo guardar la persona. Inténtalo de nuevo.');
+      setError(err?.message || 'No se pudo guardar la opción. Inténtalo de nuevo.');
     } finally {
       setSaving(false);
     }
@@ -48,11 +47,14 @@ function PersonaForm({ initialPersona, onClose, onSave }) {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label htmlFor="persona-nombre" className="block text-sm font-medium text-slate-700 mb-1">
-            Nombre <span aria-hidden="true" className="text-red-500">*</span>
+          <label
+            htmlFor="actividad-nombre"
+            className="block text-sm font-medium text-slate-700 mb-1"
+          >
+            Qué se hizo <span aria-hidden="true" className="text-red-500">*</span>
           </label>
           <input
-            id="persona-nombre"
+            id="actividad-nombre"
             name="nombre"
             type="text"
             required
@@ -60,23 +62,7 @@ function PersonaForm({ initialPersona, onClose, onSave }) {
             maxLength={FIELD_LIMITS.NOMBRE_MAX}
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
-            placeholder="Ej. Alex"
-            className="hmfk-input w-full min-h-12 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="persona-alias" className="block text-sm font-medium text-slate-700 mb-1">
-            Alias o inicial <span className="text-xs font-normal text-slate-400">(opcional)</span>
-          </label>
-          <input
-            id="persona-alias"
-            name="alias"
-            type="text"
-            maxLength={FIELD_LIMITS.ALIAS_MAX}
-            value={alias}
-            onChange={(e) => setAlias(e.target.value)}
-            placeholder="Ej. A."
+            placeholder="Ej. Rápido, Romántico, Escapada..."
             className="hmfk-input w-full min-h-12 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none"
           />
         </div>
@@ -86,7 +72,7 @@ function PersonaForm({ initialPersona, onClose, onSave }) {
             Color de etiqueta
           </legend>
           <div className="grid grid-cols-5 gap-2.5">
-            {PERSONA_COLORS.map((color) => {
+            {ETIQUETA_COLORS.map((color) => {
               const selected = colorEtiqueta.toLowerCase() === color.hex.toLowerCase();
               return (
                 <label
@@ -130,7 +116,7 @@ function PersonaForm({ initialPersona, onClose, onSave }) {
             disabled={saving}
             className="min-h-11 px-5 py-2 rounded-xl bg-indigo-600 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 transition-colors cursor-pointer"
           >
-            {saving ? 'Guardando...' : isEditing ? 'Guardar cambios' : 'Añadir persona'}
+            {saving ? 'Guardando...' : isEditing ? 'Guardar cambios' : 'Añadir opción'}
           </button>
         </div>
       </form>
@@ -138,22 +124,22 @@ function PersonaForm({ initialPersona, onClose, onSave }) {
   );
 }
 
-export function AddPersonaModal({ open, initialPersona = null, onClose, onSave }) {
-  const isEditing = Boolean(initialPersona?.id);
-  const formKey = initialPersona?.id || 'new-persona';
+export function AddActividadModal({ open, initialActividad = null, onClose, onSave }) {
+  const isEditing = Boolean(initialActividad?.id);
+  const formKey = initialActividad?.id || 'new-actividad';
 
   return (
     <ModalDialog
       open={open}
       onClose={onClose}
-      title={isEditing ? 'Editar persona' : 'Añadir nueva persona'}
+      title={isEditing ? 'Editar opción de «Qué se hizo»' : 'Añadir «Qué se hizo»'}
       subtitle="Se guardará en tu lista privada y estará disponible al instante."
       maxWidthClass="sm:max-w-md"
     >
       {open && (
-        <PersonaForm
+        <ActividadForm
           key={formKey}
-          initialPersona={initialPersona}
+          initialActividad={initialActividad}
           onClose={onClose}
           onSave={onSave}
         />

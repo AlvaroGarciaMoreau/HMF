@@ -6,7 +6,16 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, getDocs, collection, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  collection,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore';
 
 const PROJECT_ID = 'demo-hmfk-rules-test';
 let testEnv;
@@ -64,7 +73,6 @@ describe('Firestore Security Rules — HMFK', () => {
       })
     );
 
-    // Suplantación de correo bloqueada
     await assertFails(
       setDoc(doc(bobDb, 'users/bob'), {
         email: 'otro@hmfk.test',
@@ -72,21 +80,19 @@ describe('Firestore Security Rules — HMFK', () => {
       })
     );
 
-    // Bob no puede leer perfil de Alice ni listar /users
     await assertFails(getDoc(doc(bobDb, 'users/alice')));
     await assertFails(getDocs(collection(bobDb, 'users')));
   });
 
-  it('valida esquema, límites y reglas de personas y veces', async () => {
+  it('valida esquema, límites y reglas de actividades y veces, bloqueando altas en personas legado', async () => {
     const aliceDb = verifiedContext('alice', 'alice@hmfk.test').firestore();
     const bobDb = verifiedContext('bob', 'bob@hmfk.test').firestore();
 
-    // Crear persona válida
-    const personaRef = doc(aliceDb, 'users/alice/personas/p1');
+    // Crear actividad válida ("Qué se hizo")
+    const actRef = doc(aliceDb, 'users/alice/actividades/a1');
     await assertSucceeds(
-      setDoc(personaRef, {
-        nombre: 'Alex',
-        alias: 'A.',
+      setDoc(actRef, {
+        nombre: 'Romántico',
         colorEtiqueta: '#4f46e5',
         createdAt: serverTimestamp(),
       })
@@ -94,34 +100,43 @@ describe('Firestore Security Rules — HMFK', () => {
 
     // Color inválido rechazado
     await assertFails(
-      setDoc(doc(aliceDb, 'users/alice/personas/p_bad'), {
+      setDoc(doc(aliceDb, 'users/alice/actividades/a_bad'), {
         nombre: 'Mal',
-        alias: '',
         colorEtiqueta: 'azul',
         createdAt: serverTimestamp(),
       })
     );
 
-    // Crear vez válida referenciando persona existente
+    // Colección legado personas ya no permite crear nuevos documentos
+    await assertFails(
+      setDoc(doc(aliceDb, 'users/alice/personas/p1'), {
+        nombre: 'Alex',
+        alias: 'A.',
+        colorEtiqueta: '#4f46e5',
+        createdAt: serverTimestamp(),
+      })
+    );
+
+    // Crear vez válida referenciando actividad existente
     const vezRef = doc(aliceDb, 'users/alice/veces/v1');
     await assertSucceeds(
       setDoc(vezRef, {
         fecha: '2026-12-27',
         hora: '22:30',
-        personaId: 'p1',
-        personaNombre: 'Alex',
+        actividadId: 'a1',
+        actividadNombre: 'Romántico',
         descripcion: 'Noche tranquila',
         createdAt: serverTimestamp(),
       })
     );
 
-    // Vez con persona inexistente rechazada
+    // Vez con actividad inexistente rechazada
     await assertFails(
-      setDoc(doc(aliceDb, 'users/alice/veces/v_bad_persona'), {
+      setDoc(doc(aliceDb, 'users/alice/veces/v_bad_act'), {
         fecha: '2026-12-27',
         hora: '',
-        personaId: 'no-existe',
-        personaNombre: 'Fantasma',
+        actividadId: 'no-existe',
+        actividadNombre: 'Fantasma',
         descripcion: '',
         createdAt: serverTimestamp(),
       })
@@ -132,8 +147,8 @@ describe('Firestore Security Rules — HMFK', () => {
       setDoc(doc(aliceDb, 'users/alice/veces/v_dos'), {
         fecha: '2026-12-27',
         hora: '',
-        personaId: 'p1',
-        personaNombre: 'Alex',
+        actividadId: 'a1',
+        actividadNombre: 'Romántico',
         descripcion: 'x'.repeat(2001),
         createdAt: serverTimestamp(),
       })

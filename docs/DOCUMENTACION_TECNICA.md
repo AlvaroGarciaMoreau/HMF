@@ -49,7 +49,7 @@ HMFK/
 │   │   │   └── ProtectedRoute.jsx  # Guardia de sesión y verificación de email
 │   │   ├── modals/
 │   │   │   ├── AddRegistroModal.jsx
-│   │   │   └── AddPersonaModal.jsx
+│   │   │   └── AddActividadModal.jsx
 │   │   └── ui/
 │   │       ├── ConfirmDialog.jsx   # Confirmación destructiva accesible
 │   │       ├── FloatingButton.jsx  # FAB reutilizable
@@ -101,11 +101,10 @@ Toda la información de usuario se encapsula estrictamente bajo `users/{userId}`
 | `createdAt` | `timestamp` | Sí | `serverTimestamp()` inmutable |
 | `updatedAt` | `timestamp` | Opcional | `serverTimestamp()` al actualizar |
 
-### `users/{userId}/personas/{personaId}`
+### `users/{userId}/actividades/{actividadId}` («Qué se hizo»)
 | Campo | Tipo | Obligatorio | Restricciones |
 | :--- | :--- | :--- | :--- |
 | `nombre` | `string` | Sí | 1–80 caracteres, no solo espacios |
-| `alias` | `string` | Sí (puede ser `""`) | 0–30 caracteres |
 | `colorEtiqueta` | `string` | Sí | Hexadecimal `#RRGGBB` |
 | `createdAt` | `timestamp` | Sí | `serverTimestamp()` inmutable |
 | `updatedAt` | `timestamp` | Opcional | `serverTimestamp()` al actualizar |
@@ -115,15 +114,15 @@ Toda la información de usuario se encapsula estrictamente bajo `users/{userId}`
 | :--- | :--- | :--- | :--- |
 | `fecha` | `string` | Sí | Formato ISO `YYYY-MM-DD` (evita desfases de zona horaria y permite ordenación lexicográfica directa) |
 | `hora` | `string` | Sí (puede ser `""`) | Vacío o formato 24h `HH:MM` |
-| `personaId` | `string` | Sí | ID existente en `users/{userId}/personas` al crear o reasignar |
-| `personaNombre` | `string` | Sí | 1–80 caracteres (desnormalizado para informes y preservación histórica) |
+| `actividadId` | `string` | Sí | ID existente en `users/{userId}/actividades` al crear o reasignar |
+| `actividadNombre` | `string` | Sí | 1–80 caracteres (desnormalizado para informes y preservación histórica) |
 | `descripcion` | `string` | Sí (puede ser `""`) | 0–2000 caracteres |
 | `createdAt` | `timestamp` | Sí | `serverTimestamp()` inmutable |
 | `updatedAt` | `timestamp` | Opcional | `serverTimestamp()` al actualizar |
 
 ### Índices (`firestore.indexes.json`)
 - `veces`: `(fecha DESC, createdAt DESC)`
-- `veces`: `(personaId ASC, fecha DESC)`
+- `veces`: `(actividadId ASC, fecha DESC)`
 
 ---
 
@@ -132,8 +131,8 @@ Toda la información de usuario se encapsula estrictamente bajo `users/{userId}`
 1. **`AuthProvider`** escucha `onAuthStateChanged(auth)`.
    - Al verificar correo (`refreshVerificationStatus`), ejecuta `user.reload()` seguido de `user.getIdToken(true)` para que Firestore Rules reciba inmediatamente el claim `email_verified: true`.
    - Solo con `emailVerified === true` invoca `ensureUserProfile(uid, email)`.
-2. **`DataProvider`** se suscribe una única vez a `personas` y `veces` mediante `onSnapshot` cuando el usuario está autenticado y verificado, y cancela las suscripciones inmediatamente al cerrar sesión.
-3. **Modales nativos (`ModalDialog`):** usan `<dialog>` + `showModal()`, `closedby="any"` (con fallback de puntero para Safari), y `overscroll-behavior: contain` en `dialog:modal` y `dialog::backdrop`. Al pulsar `+` dentro de `AddRegistroModal`, `AddPersonaModal` se apila de forma nativa en el *top layer* sin desmontar ni resetear el formulario principal.
+2. **`DataProvider`** se suscribe una única vez a `actividades` («Qué se hizo») y `veces` mediante `onSnapshot` cuando el usuario está autenticado y verificado, y cancela las suscripciones inmediatamente al cerrar sesión.
+3. **Modales nativos (`ModalDialog`):** usan `<dialog>` + `showModal()`, `closedby="any"` (con fallback de puntero para Safari), y `overscroll-behavior: contain` en `dialog:modal` y `dialog::backdrop`. Al pulsar `+` dentro de `AddRegistroModal`, `AddActividadModal` se apila de forma nativa en el *top layer* sin desmontar ni resetear el formulario principal.
 
 ---
 

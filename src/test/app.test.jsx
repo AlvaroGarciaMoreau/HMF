@@ -24,27 +24,27 @@ const mockAuth = {
 };
 
 const mockData = {
-  personas: [
-    { id: 'p1', nombre: 'Alex', alias: 'A.', colorEtiqueta: '#4f46e5' },
+  actividades: [
+    { id: 'a1', nombre: 'Romántico', colorEtiqueta: '#4f46e5' },
   ],
-  personasById: new Map([
-    ['p1', { id: 'p1', nombre: 'Alex', alias: 'A.', colorEtiqueta: '#4f46e5' }],
+  actividadesById: new Map([
+    ['a1', { id: 'a1', nombre: 'Romántico', colorEtiqueta: '#4f46e5' }],
   ]),
   veces: [
     {
       id: 'v1',
       fecha: '2026-12-27',
       hora: '22:30',
-      personaId: 'p1',
-      personaNombre: 'Alex',
+      actividadId: 'a1',
+      actividadNombre: 'Romántico',
       descripcion: 'Noche tranquila en casa',
     },
   ],
   loading: false,
   error: '',
-  addPersona: vi.fn(async (data) => ({ id: 'p2', ...data })),
-  editPersona: vi.fn(),
-  removePersona: vi.fn(),
+  addActividad: vi.fn(async (data) => ({ id: 'a2', ...data })),
+  editActividad: vi.fn(),
+  removeActividad: vi.fn(),
   addVez: vi.fn(),
   editVez: vi.fn(),
   removeVez: vi.fn(),
@@ -62,7 +62,6 @@ vi.mock('../utils/pdfGenerator', () => ({
   generateStatsPdf: vi.fn(() => 'hmfk-informe-2026-12-01_2026-12-31.pdf'),
 }));
 
-// jsdom no implementa showModal / close en <dialog> por defecto
 beforeEach(() => {
   vi.clearAllMocks();
   HTMLDialogElement.prototype.showModal = vi.fn(function () {
@@ -75,7 +74,7 @@ beforeEach(() => {
 });
 
 describe('HMFK UI Pages', () => {
-  it('renderiza Login en español con autocomplete y enlace a registro/recuperación', async () => {
+  it('renderiza Login en español con autocomplete y botón Google', async () => {
     mockAuth.isAuthenticated = false;
     mockAuth.isUnverified = false;
     mockAuth.user = null;
@@ -145,7 +144,7 @@ describe('HMFK UI Pages', () => {
     expect(screen.getByRole('heading', { name: /Recuperar contraseña/i })).toBeInTheDocument();
   });
 
-  it('renderiza Home con calendario en español, registros y apertura de modal desde FAB', () => {
+  it('renderiza Home con calendario en español, desplegable Qué se hizo sin Con quién y alta rápida inline', () => {
     mockAuth.user = { uid: 'u1', email: 'demo@hmfk.test', emailVerified: true };
     mockAuth.isAuthenticated = true;
     mockAuth.isUnverified = false;
@@ -163,6 +162,11 @@ describe('HMFK UI Pages', () => {
     const fab = screen.getByRole('button', { name: /Nuevo registro/i });
     fireEvent.click(fab);
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
+    expect(screen.getByRole('combobox', { name: /Qué se hizo/i })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Con quién/i)).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Añadir nueva opción en Qué se hizo/i })
+    ).toBeInTheDocument();
   });
 
   it('renderiza Estadísticas con KPIs, filtros de periodo y exportación PDF', () => {
@@ -177,6 +181,7 @@ describe('HMFK UI Pages', () => {
     );
 
     expect(screen.getByRole('heading', { name: /Estadísticas e Informes/i })).toBeInTheDocument();
+    expect(screen.getByText(/Distribución por qué se hizo/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Semanal' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mensual' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Anual' })).toBeInTheDocument();

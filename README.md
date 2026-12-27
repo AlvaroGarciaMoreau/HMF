@@ -10,8 +10,8 @@ Aplicación web moderna en **React + Vite + Tailwind CSS + Firebase** (Authentic
 ## Características Principales
 
 - **Autenticación segura en español:** Inicio de sesión con **Google** (OAuth popup con fallback automático a redirección) o con **correo/contraseña** con validación de fortaleza, verificación obligatoria de correo electrónico y recuperación con protección anti-enumeración.
-- **Calendario interactivo (`/`):** Calendario en español (semana iniciando en lunes `L..D`), indicadores visuales por persona y contador diario, panel lateral/inferior de observaciones y botón flotante (`+`) con creación rápida de personas sin perder el formulario.
-- **Estadísticas e informes (`/estadisticas`):** Filtros **Semanal**, **Mensual**, **Anual** y **Por fechas**, filtro adicional por persona, tarjetas KPI, gráficos interactivos (`recharts`), tabla responsive adaptativa y exportación a **PDF** (`jspdf` + `jspdf-autotable`).
+- **Calendario interactivo (`/`):** Calendario en español (semana iniciando en lunes `L..D`), indicadores visuales por color y contador diario de veces, panel lateral/inferior de observaciones y botón flotante (`+`) con desplegable **Qué se hizo** y creación rápida inline sin perder el formulario.
+- **Estadísticas e informes (`/estadisticas`):** Filtros **Semanal**, **Mensual**, **Anual** y **Por fechas**, filtro adicional por **Qué se hizo**, tarjetas KPI, gráficos interactivos (`recharts`), tabla responsive adaptativa y exportación a **PDF** (`jspdf` + `jspdf-autotable`).
 - **Seguridad en profundidad:** Reglas estrictas de Cloud Firestore (`firestore.rules`) con aislamiento por `uid`, requisito de `email_verified == true`, validación estricta de esquema/tipos/tamaños y cabeceras HTTP de seguridad en `.htaccess` y `firebase.json`.
 - **Automatización con Skills y CI/CD:** Skills de proyecto en `.agents/skills/`, flujos de GitHub Actions y configuración del **MCP oficial de Firebase**.
 

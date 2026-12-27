@@ -14,7 +14,7 @@ import {
   getDocs,
 } from 'firebase/firestore';
 import { db } from './config';
-import { validatePersonaPayload, validateRegistroPayload } from '../utils/validation';
+import { validateActividadPayload, validateRegistroPayload } from '../utils/validation';
 
 function assertDb() {
   if (!db) {
@@ -41,12 +41,12 @@ export async function ensureUserProfile(uid, email) {
 }
 
 /**
- * Suscripción en tiempo real a users/{uid}/personas ordenadas alfabéticamente.
+ * Suscripción en tiempo real a users/{uid}/actividades ("Qué se hizo") ordenadas alfabéticamente.
  */
-export function subscribePersonas(uid, onData, onError) {
+export function subscribeActividades(uid, onData, onError) {
   assertDb();
-  const personasRef = collection(db, 'users', uid, 'personas');
-  const q = query(personasRef, orderBy('nombre', 'asc'));
+  const actividadesRef = collection(db, 'users', uid, 'actividades');
+  const q = query(actividadesRef, orderBy('nombre', 'asc'));
 
   return onSnapshot(
     q,
@@ -63,15 +63,15 @@ export function subscribePersonas(uid, onData, onError) {
   );
 }
 
-export async function createPersona(uid, payload) {
+export async function createActividad(uid, payload) {
   assertDb();
-  const result = validatePersonaPayload(payload);
+  const result = validateActividadPayload(payload);
   if (!result.valid) {
     throw new Error(result.error);
   }
 
-  const personasRef = collection(db, 'users', uid, 'personas');
-  const docRef = await addDoc(personasRef, {
+  const actividadesRef = collection(db, 'users', uid, 'actividades');
+  const docRef = await addDoc(actividadesRef, {
     ...result.data,
     createdAt: serverTimestamp(),
   });
@@ -82,24 +82,24 @@ export async function createPersona(uid, payload) {
   };
 }
 
-export async function updatePersona(uid, personaId, payload) {
+export async function updateActividad(uid, actividadId, payload) {
   assertDb();
-  const result = validatePersonaPayload(payload);
+  const result = validateActividadPayload(payload);
   if (!result.valid) {
     throw new Error(result.error);
   }
 
-  const personaRef = doc(db, 'users', uid, 'personas', personaId);
-  await updateDoc(personaRef, {
+  const actividadRef = doc(db, 'users', uid, 'actividades', actividadId);
+  await updateDoc(actividadRef, {
     ...result.data,
     updatedAt: serverTimestamp(),
   });
 }
 
-export async function deletePersona(uid, personaId) {
+export async function deleteActividad(uid, actividadId) {
   assertDb();
-  const personaRef = doc(db, 'users', uid, 'personas', personaId);
-  await deleteDoc(personaRef);
+  const actividadRef = doc(db, 'users', uid, 'actividades', actividadId);
+  await deleteDoc(actividadRef);
 }
 
 function sortVecesDesc(items) {

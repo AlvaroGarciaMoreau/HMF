@@ -12,7 +12,7 @@
       "collectionGroup": "veces",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "personaId", "order": "ASCENDING" },
+        { "fieldPath": "actividadId", "order": "ASCENDING" },
         { "fieldPath": "fecha", "order": "DESCENDING" }
       ]
     }

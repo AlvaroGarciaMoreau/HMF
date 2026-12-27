@@ -7,16 +7,15 @@ import {
   Clock,
   Pencil,
   Plus,
+  Tag,
   Trash2,
-  UserPlus,
-  Users,
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { Navbar } from '../components/layout/Navbar';
 import { FloatingButton } from '../components/ui/FloatingButton';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { AddRegistroModal } from '../components/modals/AddRegistroModal';
-import { AddPersonaModal } from '../components/modals/AddPersonaModal';
+import { AddActividadModal } from '../components/modals/AddActividadModal';
 import { WEEKDAYS_FULL, WEEKDAYS_SHORT } from '../utils/constants';
 import {
   formatFullDateEs,
@@ -28,14 +27,14 @@ import {
 
 export function Home() {
   const {
-    personas,
-    personasById,
+    actividades,
+    actividadesById,
     veces,
     loading,
     error,
-    addPersona,
-    editPersona,
-    removePersona,
+    addActividad,
+    editActividad,
+    removeActividad,
     addVez,
     editVez,
     removeVez,
@@ -47,8 +46,8 @@ export function Home() {
   const [registroModalOpen, setRegistroModalOpen] = useState(false);
   const [editingRegistro, setEditingRegistro] = useState(null);
 
-  const [personaModalOpen, setPersonaModalOpen] = useState(false);
-  const [editingPersona, setEditingPersona] = useState(null);
+  const [actividadModalOpen, setActividadModalOpen] = useState(false);
+  const [editingActividad, setEditingActividad] = useState(null);
 
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -117,13 +116,13 @@ export function Home() {
     }
   };
 
-  const handleSavePersona = async (payload) => {
-    if (editingPersona?.id) {
-      await editPersona(editingPersona.id, payload);
-      announce('Persona actualizada.');
+  const handleSaveActividad = async (payload) => {
+    if (editingActividad?.id) {
+      await editActividad(editingActividad.id, payload);
+      announce('Opción actualizada.');
     } else {
-      await addPersona(payload);
-      announce('Persona añadida.');
+      await addActividad(payload);
+      announce('Opción añadida.');
     }
   };
 
@@ -134,9 +133,9 @@ export function Home() {
       if (confirmTarget.type === 'vez') {
         await removeVez(confirmTarget.item.id);
         announce('Registro eliminado.');
-      } else if (confirmTarget.type === 'persona') {
-        await removePersona(confirmTarget.item.id);
-        announce('Persona eliminada.');
+      } else if (confirmTarget.type === 'actividad') {
+        await removeActividad(confirmTarget.item.id);
+        announce('Opción eliminada.');
       }
       setConfirmTarget(null);
     } finally {
@@ -241,7 +240,7 @@ export function Home() {
                 const isSelected = day.iso === selectedIso;
                 const dotColors = records
                   .slice(0, 3)
-                  .map((r) => personasById.get(r.personaId)?.colorEtiqueta || '#4f46e5');
+                  .map((r) => actividadesById.get(r.actividadId)?.colorEtiqueta || '#4f46e5');
 
                 return (
                   <button
@@ -296,7 +295,7 @@ export function Home() {
             </div>
           </section>
 
-          {/* Panel lateral: detalle del día seleccionado + gestión de personas */}
+          {/* Panel lateral: detalle del día seleccionado + gestión de opciones "Qué se hizo" */}
           <div className="xl:col-span-5 space-y-6">
             <section
               aria-label="Registros del día seleccionado"
@@ -346,10 +345,10 @@ export function Home() {
               ) : (
                 <ul className="mt-4 space-y-3">
                   {selectedDayRecords.map((rec) => {
-                    const personaMeta = personasById.get(rec.personaId);
-                    const color = personaMeta?.colorEtiqueta || '#4f46e5';
-                    const displayName = personaMeta?.nombre || rec.personaNombre || 'Sin nombre';
-                    const alias = personaMeta?.alias;
+                    const actMeta = rec.actividadId ? actividadesById.get(rec.actividadId) : null;
+                    const color = actMeta?.colorEtiqueta || '#4f46e5';
+                    const displayName =
+                      actMeta?.nombre || rec.actividadNombre || rec.personaNombre || 'Sin categoría';
 
                     return (
                       <li
@@ -363,7 +362,6 @@ export function Home() {
                               style={{ backgroundColor: color }}
                             >
                               {displayName}
-                              {alias ? ` (${alias})` : ''}
                             </span>
 
                             {rec.hora && (
@@ -378,7 +376,7 @@ export function Home() {
                             <button
                               type="button"
                               onClick={() => handleOpenEditRegistro(rec)}
-                              aria-label={`Editar registro con ${displayName}`}
+                              aria-label={`Editar registro ${displayName}`}
                               className="p-2 rounded-lg text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 transition-colors cursor-pointer"
                             >
                               <Pencil className="w-4 h-4" aria-hidden="true" />
@@ -386,7 +384,7 @@ export function Home() {
                             <button
                               type="button"
                               onClick={() => setConfirmTarget({ type: 'vez', item: rec })}
-                              aria-label={`Eliminar registro con ${displayName}`}
+                              aria-label={`Eliminar registro ${displayName}`}
                               className="p-2 rounded-lg text-slate-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -410,72 +408,69 @@ export function Home() {
               )}
             </section>
 
-            {/* Gestión rápida de personas */}
+            {/* Gestión rápida de opciones "Qué se hizo" */}
             <section
-              aria-label="Personas registradas"
+              aria-label="Opciones de qué se hizo"
               className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs"
             >
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-indigo-600" aria-hidden="true" />
+                  <Tag className="w-4 h-4 text-indigo-600" aria-hidden="true" />
                   <h2 className="text-base font-bold text-slate-900">
-                    Personas ({personas.length})
+                    Qué se hizo ({actividades.length})
                   </h2>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
-                    setEditingPersona(null);
-                    setPersonaModalOpen(true);
+                    setEditingActividad(null);
+                    setActividadModalOpen(true);
                   }}
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition-colors cursor-pointer"
                 >
-                  <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   Nueva
                 </button>
               </div>
 
-              {personas.length === 0 ? (
+              {actividades.length === 0 ? (
                 <p className="mt-3 text-sm text-slate-500">
-                  Aún no has añadido personas. Puedes crearlas aquí o directamente al añadir un
-                  registro con el botón <strong className="font-semibold">+</strong>.
+                  Aún no has creado opciones. Puedes añadirlas aquí o directamente desde el
+                  formulario de nuevo registro con el botón <strong className="font-semibold">+</strong>.
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
-                  {personas.map((persona) => (
+                  {actividades.map((actividad) => (
                     <li
-                      key={persona.id}
+                      key={actividad.id}
                       className="flex items-center justify-between gap-2 rounded-xl border border-slate-100 px-3 py-2 hover:bg-slate-50"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span
                           className="w-3.5 h-3.5 rounded-full shrink-0"
-                          style={{ backgroundColor: persona.colorEtiqueta }}
+                          style={{ backgroundColor: actividad.colorEtiqueta }}
                           aria-hidden="true"
                         />
                         <span className="text-sm font-medium text-slate-800 truncate">
-                          {persona.nombre}
+                          {actividad.nombre}
                         </span>
-                        {persona.alias && (
-                          <span className="text-xs text-slate-400 shrink-0">({persona.alias})</span>
-                        )}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
                           onClick={() => {
-                            setEditingPersona(persona);
-                            setPersonaModalOpen(true);
+                            setEditingActividad(actividad);
+                            setActividadModalOpen(true);
                           }}
-                          aria-label={`Editar a ${persona.nombre}`}
+                          aria-label={`Editar ${actividad.nombre}`}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-700 hover:bg-indigo-50 transition-colors cursor-pointer"
                         >
                           <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
-                          onClick={() => setConfirmTarget({ type: 'persona', item: persona })}
-                          aria-label={`Eliminar a ${persona.nombre}`}
+                          onClick={() => setConfirmTarget({ type: 'actividad', item: actividad })}
+                          aria-label={`Eliminar ${actividad.nombre}`}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -496,33 +491,33 @@ export function Home() {
         open={registroModalOpen}
         defaultDate={selectedIso}
         initialRegistro={editingRegistro}
-        personas={personas}
+        actividades={actividades}
         onClose={() => {
           setRegistroModalOpen(false);
           setEditingRegistro(null);
         }}
         onSave={handleSaveRegistro}
-        onCreatePersona={addPersona}
+        onCreateActividad={addActividad}
       />
 
-      <AddPersonaModal
-        open={personaModalOpen}
-        initialPersona={editingPersona}
+      <AddActividadModal
+        open={actividadModalOpen}
+        initialActividad={editingActividad}
         onClose={() => {
-          setPersonaModalOpen(false);
-          setEditingPersona(null);
+          setActividadModalOpen(false);
+          setEditingActividad(null);
         }}
-        onSave={handleSavePersona}
+        onSave={handleSaveActividad}
       />
 
       <ConfirmDialog
         open={Boolean(confirmTarget)}
         title={
-          confirmTarget?.type === 'persona' ? '¿Eliminar persona?' : '¿Eliminar este registro?'
+          confirmTarget?.type === 'actividad' ? '¿Eliminar esta opción?' : '¿Eliminar este registro?'
         }
         message={
-          confirmTarget?.type === 'persona'
-            ? `Se eliminará a "${confirmTarget.item.nombre}" de tu lista de personas. Los registros históricos conservarán su nombre.`
+          confirmTarget?.type === 'actividad'
+            ? `Se eliminará "${confirmTarget.item.nombre}" de tu desplegable «Qué se hizo». Los registros históricos conservarán su texto.`
             : 'Esta acción eliminará el registro de forma permanente y no se puede deshacer.'
         }
         confirmLabel="Sí, eliminar"

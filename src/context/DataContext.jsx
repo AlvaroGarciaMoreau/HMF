@@ -1,13 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useAuth } from './AuthContext';
 import {
-  createPersona,
+  createActividad,
   createVez,
-  deletePersona,
+  deleteActividad,
   deleteVez,
-  subscribePersonas,
+  subscribeActividades,
   subscribeVeces,
-  updatePersona,
+  updateActividad,
   updateVez,
 } from '../firebase/firestoreService';
 
@@ -17,7 +17,7 @@ export function DataProvider({ children }) {
   const { user, isAuthenticated } = useAuth();
   const uid = isAuthenticated && user?.uid ? user.uid : null;
 
-  const [personasState, setPersonasState] = useState({ ownerUid: null, items: [] });
+  const [actividadesState, setActividadesState] = useState({ ownerUid: null, items: [] });
   const [vecesState, setVecesState] = useState({ ownerUid: null, items: [] });
   const [errorState, setErrorState] = useState({ ownerUid: null, message: '' });
 
@@ -26,20 +26,20 @@ export function DataProvider({ children }) {
       return undefined;
     }
 
-    const unsubPersonas = subscribePersonas(
+    const unsubActividades = subscribeActividades(
       uid,
       (items) => {
-        setPersonasState({ ownerUid: uid, items });
+        setActividadesState({ ownerUid: uid, items });
         setErrorState((prev) =>
           prev.ownerUid === uid && prev.message ? { ownerUid: uid, message: '' } : prev
         );
       },
       (err) => {
-        console.error('Error al escuchar personas:', err);
-        setPersonasState({ ownerUid: uid, items: [] });
+        console.error('Error al escuchar actividades:', err);
+        setActividadesState({ ownerUid: uid, items: [] });
         setErrorState({
           ownerUid: uid,
-          message: 'No se pudieron cargar tus personas. Comprueba tu conexión o permisos.',
+          message: 'No se pudieron cargar tus opciones de «Qué se hizo». Comprueba tu conexión o permisos.',
         });
       }
     );
@@ -63,14 +63,14 @@ export function DataProvider({ children }) {
     );
 
     return () => {
-      unsubPersonas();
+      unsubActividades();
       unsubVeces();
     };
   }, [uid]);
 
-  const personas = useMemo(
-    () => (uid && personasState.ownerUid === uid ? personasState.items : []),
-    [uid, personasState]
+  const actividades = useMemo(
+    () => (uid && actividadesState.ownerUid === uid ? actividadesState.items : []),
+    [uid, actividadesState]
   );
 
   const veces = useMemo(
@@ -78,37 +78,38 @@ export function DataProvider({ children }) {
     [uid, vecesState]
   );
 
-  const loading = Boolean(uid) && (personasState.ownerUid !== uid || vecesState.ownerUid !== uid);
+  const loading =
+    Boolean(uid) && (actividadesState.ownerUid !== uid || vecesState.ownerUid !== uid);
   const error = uid && errorState.ownerUid === uid ? errorState.message : '';
 
-  const personasById = useMemo(() => {
+  const actividadesById = useMemo(() => {
     const map = new Map();
-    for (const p of personas) {
-      map.set(p.id, p);
+    for (const item of actividades) {
+      map.set(item.id, item);
     }
     return map;
-  }, [personas]);
+  }, [actividades]);
 
-  const addPersona = useCallback(
+  const addActividad = useCallback(
     async (payload) => {
       if (!uid) throw new Error('Sesión no autenticada.');
-      return createPersona(uid, payload);
+      return createActividad(uid, payload);
     },
     [uid]
   );
 
-  const editPersona = useCallback(
-    async (personaId, payload) => {
+  const editActividad = useCallback(
+    async (actividadId, payload) => {
       if (!uid) throw new Error('Sesión no autenticada.');
-      return updatePersona(uid, personaId, payload);
+      return updateActividad(uid, actividadId, payload);
     },
     [uid]
   );
 
-  const removePersona = useCallback(
-    async (personaId) => {
+  const removeActividad = useCallback(
+    async (actividadId) => {
       if (!uid) throw new Error('Sesión no autenticada.');
-      return deletePersona(uid, personaId);
+      return deleteActividad(uid, actividadId);
     },
     [uid]
   );
@@ -139,27 +140,27 @@ export function DataProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      personas,
-      personasById,
+      actividades,
+      actividadesById,
       veces,
       loading,
       error,
-      addPersona,
-      editPersona,
-      removePersona,
+      addActividad,
+      editActividad,
+      removeActividad,
       addVez,
       editVez,
       removeVez,
     }),
     [
-      personas,
-      personasById,
+      actividades,
+      actividadesById,
       veces,
       loading,
       error,
-      addPersona,
-      editPersona,
-      removePersona,
+      addActividad,
+      editActividad,
+      removeActividad,
       addVez,
       editVez,
       removeVez,
