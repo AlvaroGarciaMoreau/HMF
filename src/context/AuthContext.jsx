@@ -1,10 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth';
 import { auth, isFirebaseConfigured, useEmulators } from '../firebase/config';
@@ -16,7 +20,7 @@ function getContinueUrl(path = '/login') {
   if (typeof window !== 'undefined' && window.location?.origin) {
     return `${window.location.origin}${path}`;
   }
-  const fallback = import.meta.env.VITE_APP_URL || 'http://hmfk.moreausoft.com';
+  const fallback = import.meta.env.VITE_APP_URL || 'https://hmfk.moreausoft.com';
   return `${fallback.replace(/\/$/, '')}${path}`;
 }
 
@@ -28,6 +32,17 @@ export function AuthProvider({ children }) {
     if (!isFirebaseConfigured || !auth) {
       return undefined;
     }
+
+    // Procesa el retorno si el navegador usó signInWithRedirect (ej. bloqueador de popups en móvil)
+    getRedirectResult(auth)
+      .then(async (result) => {
+        if (result?.user?.emailVerified) {
+          await ensureUserProfile(result.user.uid, result.user.email);
+        }
+      })
+      .catch((redirectErr) => {
+        console.error('Error al completar redirección de Google Auth:', redirectErr);
+      });
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
@@ -64,6 +79,31 @@ export function AuthProvider({ children }) {
       emailVerified: credential.user.emailVerified,
     });
     return credential.user;
+  }, []);
+
+  const loginWithGoogle = useCallback(async () => {
+    if (!auth) throw new Error('Firebase no está configurado.');
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    try {
+      const credential = await signInWithPopup(auth, provider);
+      if (credential.user.emailVerified) {
+        await ensureUserProfile(credential.user.uid, credential.user.email);
+      }
+      setUser({
+        uid: credential.user.uid,
+        email: credential.user.email,
+        emailVerified: credential.user.emailVerified,
+      });
+      return credential.user;
+    } catch (err) {
+      if (err?.code === 'auth/popup-blocked') {
+        await signInWithRedirect(auth, provider);
+        return null;
+      }
+      throw err;
+    }
   }, []);
 
   const register = useCallback(async (email, password) => {
@@ -128,6 +168,7 @@ export function AuthProvider({ children }) {
       isFirebaseConfigured,
       useEmulators,
       login,
+      loginWithGoogle,
       register,
       resendVerificationEmail,
       refreshVerificationStatus,
@@ -138,6 +179,7 @@ export function AuthProvider({ children }) {
       user,
       loading,
       login,
+      loginWithGoogle,
       register,
       resendVerificationEmail,
       refreshVerificationStatus,

@@ -89,4 +89,11 @@ describe('validation utilities', () => {
     expect(msgWrongPass).toBe(msgNotFound);
     expect(msgWrongPass).toBe(msgInvalidCred);
   });
+
+  it('traduce errores específicos de Google Sign-In al español', () => {
+    expect(mapFirebaseAuthError({ code: 'auth/popup-closed-by-user' })).toMatch(/Google/i);
+    expect(mapFirebaseAuthError({ code: 'auth/account-exists-with-different-credential' })).toMatch(
+      /correo y contraseña/i
+    );
+  });
 });

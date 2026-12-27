@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { Login } from '../pages/Login';
 import { Register } from '../pages/Register';
@@ -15,6 +15,7 @@ const mockAuth = {
   isFirebaseConfigured: true,
   useEmulators: true,
   login: vi.fn(),
+  loginWithGoogle: vi.fn(),
   register: vi.fn(),
   resendVerificationEmail: vi.fn(),
   refreshVerificationStatus: vi.fn(),
@@ -74,7 +75,7 @@ beforeEach(() => {
 });
 
 describe('HMFK UI Pages', () => {
-  it('renderiza Login en español con autocomplete y enlace a registro/recuperación', () => {
+  it('renderiza Login en español con autocomplete y enlace a registro/recuperación', async () => {
     mockAuth.isAuthenticated = false;
     mockAuth.isUnverified = false;
     mockAuth.user = null;
@@ -96,6 +97,13 @@ describe('HMFK UI Pages', () => {
       'href',
       '/recovery'
     );
+
+    const googleBtn = screen.getByRole('button', { name: /Continuar con Google/i });
+    expect(googleBtn).toBeInTheDocument();
+    fireEvent.click(googleBtn);
+    await waitFor(() => {
+      expect(mockAuth.loginWithGoogle).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('muestra aviso y botón de reenvío cuando el correo no está verificado', () => {
@@ -125,6 +133,7 @@ describe('HMFK UI Pages', () => {
       </MemoryRouter>
     );
     expect(screen.getByRole('heading', { name: /Crear cuenta en HMFK/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Registrarse con Google/i })).toBeInTheDocument();
     expect(screen.getByText(/Mínimo 8 caracteres/i)).toBeInTheDocument();
     unmount();
 

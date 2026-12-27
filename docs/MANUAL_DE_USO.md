@@ -8,17 +8,14 @@ Bienvenido a **HMFK**, tu aplicación privada de registro y estadísticas person
 
 ### 1.1 Crear una cuenta nueva
 1. Abre la aplicación y pulsa en **Crear cuenta** (`/register`).
-2. Introduce tu **correo electrónico**.
-3. Crea una **contraseña segura** que cumpla los requisitos visibles encima del campo:
-   - Al menos **8 caracteres**.
-   - Al menos **una mayúscula**, **una minúscula** y **un número** (recomendado añadir también un símbolo).
-4. Repite la contraseña en **Confirmar contraseña** y pulsa **Crear cuenta**.
-5. Revisa tu bandeja de entrada (y carpeta de correo no deseado): recibirás un **correo de verificación**.
-6. Pulsa el enlace de verificación del correo. **Por tu seguridad, HMFK no permite acceder ni guardar datos hasta que el correo esté verificado.**
+2. **Opción rápida con Google:** pulsa **Registrarse con Google**, elige tu cuenta de Google y accederás directamente con tu correo verificado.
+3. **Opción con correo y contraseña:** introduce tu **correo electrónico**, crea una **contraseña segura** (mínimo **8 caracteres**, mayúscula, minúscula y número), confírmala y pulsa **Crear cuenta**.
+4. Revisa tu bandeja de entrada (y carpeta de correo no deseado): recibirás un **correo de verificación**.
+5. Pulsa el enlace de verificación del correo. **Por tu seguridad, HMFK no permite acceder ni guardar datos hasta que el correo esté verificado.**
 
 ### 1.2 Iniciar sesión
 1. Ve a **Iniciar sesión** (`/login`).
-2. Introduce tu correo y contraseña (puedes pulsar el icono del ojo para verificar lo que escribes).
+2. Puedes entrar pulsando **Continuar con Google** o introduciendo tu correo y contraseña (puedes pulsar el icono del ojo para verificar lo que escribes).
 3. Si aún no habías verificado tu correo, verás un aviso en pantalla con dos botones:
    - **Comprobar verificación:** úsalo justo después de hacer clic en el enlace de tu buzón.
    - **Reenviar correo:** solicita un nuevo enlace (con espera de seguridad de 60 segundos entre envíos).

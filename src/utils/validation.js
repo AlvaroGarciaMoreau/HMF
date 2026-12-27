@@ -132,6 +132,18 @@ export function mapFirebaseAuthError(error) {
       return 'Esta cuenta ha sido deshabilitada. Contacta con el administrador.';
     case 'auth/requires-recent-login':
       return 'Por seguridad, vuelve a iniciar sesión para realizar esta operación.';
+    case 'auth/popup-closed-by-user':
+      return 'Se cerró la ventana de acceso de Google antes de completar el inicio de sesión.';
+    case 'auth/cancelled-popup-request':
+      return 'Se canceló la solicitud anterior de acceso con Google. Inténtalo de nuevo.';
+    case 'auth/popup-blocked':
+      return 'El navegador bloqueó la ventana emergente de Google. Permite ventanas emergentes e inténtalo de nuevo.';
+    case 'auth/account-exists-with-different-credential':
+      return 'Ya existe una cuenta registrada con ese correo usando correo y contraseña. Inicia sesión con tu contraseña.';
+    case 'auth/unauthorized-domain':
+      return 'Este dominio no está autorizado en Firebase Authentication.';
+    case 'auth/operation-not-allowed':
+      return 'El acceso con Google no está habilitado todavía en Firebase.';
     default:
       return 'No se pudo completar la operación. Inténtalo de nuevo en unos instantes.';
   }

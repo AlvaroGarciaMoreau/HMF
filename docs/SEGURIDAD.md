@@ -6,8 +6,9 @@ La privacidad de los registros personales es un requisito crítico de HMFK. La s
 
 ## 1. Seguridad en Autenticación
 
-1. **Verificación obligatoria de correo (`email_verified`):**
-   - Al registrarse (`createUserWithEmailAndPassword`), se dispara automáticamente `sendEmailVerification` en idioma español (`auth.languageCode = 'es'`).
+1. **Verificación obligatoria de correo (`email_verified`) y acceso federado Google:**
+   - Al registrarse con correo/contraseña (`createUserWithEmailAndPassword`), se dispara automáticamente `sendEmailVerification` en idioma español (`auth.languageCode = 'es'`).
+   - Al acceder con **Google** (`GoogleAuthProvider` + `signInWithPopup` con fallback automático a `signInWithRedirect` si el navegador bloquea ventanas emergentes), Google proporciona el correo verificado y el perfil se inicializa bajo las mismas reglas estrictas de `firestore.rules`.
    - El frontend (`ProtectedRoute`) bloquea el acceso a `/` y `/estadisticas` mientras `emailVerified === false`.
    - El servidor (`firestore.rules`) **rechaza toda lectura y escritura** si `request.auth.token.email_verified != true`, por lo que incluso un cliente manipulado no puede acceder a Firestore sin correo verificado.
    - Al pulsar *«Ya he verificado mi correo»*, se ejecuta `user.reload()` + `user.getIdToken(true)` para refrescar el JWT con el claim actualizado.

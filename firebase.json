@@ -1,7 +1,16 @@
 {
   "auth": {
     "providers": {
-      "emailPassword": true
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "HMFK",
+        "supportEmail": "alvarogarciamoreau@gmail.com",
+        "authorizedRedirectUris": [
+          "https://hmfk-f9c9c.firebaseapp.com/__/auth/handler",
+          "https://hmfk.moreausoft.com/__/auth/handler",
+          "http://localhost:5173"
+        ]
+      }
     }
   },
   "firestore": {

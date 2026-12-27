@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { CalendarDays, CheckCircle2, Circle, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { GoogleAuthButton } from '../components/ui/GoogleAuthButton';
 import {
   evaluatePasswordStrength,
   isValidEmail,
@@ -9,7 +10,8 @@ import {
 } from '../utils/validation';
 
 export function Register() {
-  const { isAuthenticated, isFirebaseConfigured, register } = useAuth();
+  const { isAuthenticated, isFirebaseConfigured, register, loginWithGoogle } = useAuth();
+  const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,6 +21,7 @@ export function Register() {
   const [error, setError] = useState('');
   const [createdEmail, setCreatedEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
@@ -53,6 +56,22 @@ export function Register() {
       setError(mapFirebaseAuthError(err));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignUp = async () => {
+    if (submitting || googleLoading) return;
+    setError('');
+    setGoogleLoading(true);
+    try {
+      const signedUser = await loginWithGoogle();
+      if (signedUser?.emailVerified) {
+        navigate('/', { replace: true });
+      }
+    } catch (err) {
+      setError(mapFirebaseAuthError(err));
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -105,6 +124,22 @@ export function Register() {
             </div>
           )}
 
+          <GoogleAuthButton
+            onClick={handleGoogleSignUp}
+            loading={googleLoading}
+            disabled={submitting || !isFirebaseConfigured}
+            label="Registrarse con Google"
+          />
+
+          <div className="relative my-5" aria-hidden="true">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-white px-3 text-slate-400 font-medium">o con correo electrónico</span>
+            </div>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="reg-email" className="block text-sm font-medium text-slate-700 mb-1.5">
@@ -137,7 +172,6 @@ export function Register() {
               <label htmlFor="reg-password" className="block text-sm font-medium text-slate-700 mb-1">
                 Contraseña
               </label>
-              {/* Requisitos colocados encima del campo para que el teclado móvil o el gestor de contraseñas no los tapen */}
               <ul
                 id="reg-password-rules"
                 className="mb-2 grid grid-cols-2 gap-1 text-xs text-slate-600"
@@ -272,7 +306,7 @@ export function Register() {
 
             <button
               type="submit"
-              disabled={submitting || !isFirebaseConfigured}
+              disabled={submitting || googleLoading || !isFirebaseConfigured}
               className="w-full min-h-12 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60 transition-colors cursor-pointer"
             >
               {submitting ? 'Creando cuenta...' : 'Crear cuenta'}

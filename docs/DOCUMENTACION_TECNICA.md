@@ -53,6 +53,7 @@ HMFK/
 │   │   └── ui/
 │   │       ├── ConfirmDialog.jsx   # Confirmación destructiva accesible
 │   │       ├── FloatingButton.jsx  # FAB reutilizable
+│   │       ├── GoogleAuthButton.jsx # Botón oficial de acceso con Google
 │   │       └── ModalDialog.jsx     # Wrapper nativo <dialog> + fallback Safari
 │   ├── context/
 │   │   ├── AuthContext.jsx         # Estado Firebase Auth + recarga de JWT verificado

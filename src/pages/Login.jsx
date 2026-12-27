@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { CalendarDays, Eye, EyeOff, Lock, Mail, MailWarning, RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { GoogleAuthButton } from '../components/ui/GoogleAuthButton';
 import { isValidEmail, mapFirebaseAuthError } from '../utils/validation';
 
 export function Login() {
@@ -12,6 +13,7 @@ export function Login() {
     isFirebaseConfigured,
     useEmulators,
     login,
+    loginWithGoogle,
     resendVerificationEmail,
     refreshVerificationStatus,
     logout,
@@ -26,6 +28,7 @@ export function Login() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [cooldown, setCooldown] = useState(0);
 
   if (isAuthenticated) {
@@ -73,6 +76,23 @@ export function Login() {
       setError(mapFirebaseAuthError(err));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (submitting || googleLoading) return;
+    setError('');
+    setInfo('');
+    setGoogleLoading(true);
+    try {
+      const signedUser = await loginWithGoogle();
+      if (signedUser?.emailVerified) {
+        navigate(redirectTo, { replace: true });
+      }
+    } catch (err) {
+      setError(mapFirebaseAuthError(err));
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -281,12 +301,28 @@ export function Login() {
 
             <button
               type="submit"
-              disabled={submitting || !isFirebaseConfigured}
+              disabled={submitting || googleLoading || !isFirebaseConfigured}
               className="w-full min-h-12 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60 transition-colors cursor-pointer"
             >
               {submitting ? 'Iniciando sesión...' : 'Iniciar sesión'}
             </button>
           </form>
+
+          <div className="relative my-5" aria-hidden="true">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-white px-3 text-slate-400 font-medium">o continúa con</span>
+            </div>
+          </div>
+
+          <GoogleAuthButton
+            onClick={handleGoogleSignIn}
+            loading={googleLoading}
+            disabled={submitting || !isFirebaseConfigured}
+            label="Continuar con Google"
+          />
 
           <p className="mt-6 text-center text-sm text-slate-600">
             ¿Todavía no tienes cuenta?{' '}
