@@ -1,0 +1,29 @@
+# Dependencias
+node_modules/
+
+# Build y caché
+dist/
+dist-ssr/
+.vite/
+coverage/
+
+# Entorno y secretos (NUNCA subir a Git)
+.env
+.env.local
+.env.*.local
+.env.deploy.local
+*.pem
+*.key
+serviceAccountKey.json
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+
+# Logs y temporales
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+.DS_Store
+Thumbs.db

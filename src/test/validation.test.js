@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import {
+  evaluatePasswordStrength,
+  isValidEmail,
+  mapFirebaseAuthError,
+  validatePersonaPayload,
+  validateRegistroPayload,
+} from '../utils/validation';
+
+describe('validation utilities', () => {
+  it('valida correos electrónicos correctamente', () => {
+    expect(isValidEmail('usuario@hmfk.moreausoft.com')).toBe(true);
+    expect(isValidEmail('  test+1@ejemplo.es  ')).toBe(true);
+    expect(isValidEmail('sin-arroba')).toBe(false);
+    expect(isValidEmail('mal@dominio')).toBe(false);
+    expect(isValidEmail('')).toBe(false);
+  });
+
+  it('evalúa la fortaleza de contraseña', () => {
+    expect(evaluatePasswordStrength('12345').isStrong).toBe(false);
+    expect(evaluatePasswordStrength('password1').isStrong).toBe(false);
+    expect(evaluatePasswordStrength('Segura123').isStrong).toBe(true);
+    expect(evaluatePasswordStrength('MuySegura123!').label).toBe('Muy segura');
+  });
+
+  it('valida payload de persona y aplica saneado/límites', () => {
+    const ok = validatePersonaPayload({
+      nombre: '  Alex  ',
+      alias: ' A. ',
+      colorEtiqueta: '#4F46E5',
+    });
+    expect(ok.valid).toBe(true);
+    expect(ok.data).toEqual({
+      nombre: 'Alex',
+      alias: 'A.',
+      colorEtiqueta: '#4f46e5',
+    });
+
+    expect(
+      validatePersonaPayload({ nombre: '   ', alias: '', colorEtiqueta: '#4f46e5' }).valid
+    ).toBe(false);
+    expect(
+      validatePersonaPayload({ nombre: 'Alex', alias: '', colorEtiqueta: 'red' }).valid
+    ).toBe(false);
+  });
+
+  it('valida payload de registro (veces) con hora opcional', () => {
+    const ok = validateRegistroPayload({
+      fecha: '2026-12-27',
+      hora: '22:30',
+      personaId: 'p1',
+      personaNombre: 'Alex',
+      descripcion: 'Noche tranquila en casa',
+    });
+    expect(ok.valid).toBe(true);
+
+    const okSinHora = validateRegistroPayload({
+      fecha: '2026-12-27',
+      hora: '',
+      personaId: 'p1',
+      personaNombre: 'Alex',
+      descripcion: '',
+    });
+    expect(okSinHora.valid).toBe(true);
+
+    expect(
+      validateRegistroPayload({
+        fecha: '27-12-2026',
+        hora: '',
+        personaId: 'p1',
+        personaNombre: 'Alex',
+      }).valid
+    ).toBe(false);
+
+    expect(
+      validateRegistroPayload({
+        fecha: '2026-12-27',
+        hora: '25:99',
+        personaId: 'p1',
+        personaNombre: 'Alex',
+      }).valid
+    ).toBe(false);
+  });
+
+  it('evita enumeración de usuarios en errores de autenticación', () => {
+    const msgWrongPass = mapFirebaseAuthError({ code: 'auth/wrong-password' });
+    const msgNotFound = mapFirebaseAuthError({ code: 'auth/user-not-found' });
+    const msgInvalidCred = mapFirebaseAuthError({ code: 'auth/invalid-credential' });
+    expect(msgWrongPass).toBe(msgNotFound);
+    expect(msgWrongPass).toBe(msgInvalidCred);
+  });
+});

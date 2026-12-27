@@ -1,0 +1,45 @@
+name: CI — Calidad y Seguridad
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, Tests y Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Verificar ausencia de secretos en Git
+        run: |
+          if git ls-files | grep -Eq '(\.env\.local|\.env\.deploy\.local|serviceAccountKey\.json|\.pem$|\.key$)'; then
+            echo "Se encontraron archivos sensibles rastreados en Git"
+            exit 1
+          fi
+
+      - name: Ejecutar ESLint
+        run: npm run lint
+
+      - name: Ejecutar pruebas unitarias
+        run: npm test
+
+      - name: Compilar build de producción (validación)
+        env:
+          VITE_USE_EMULATORS: "false"
+        run: npm run build

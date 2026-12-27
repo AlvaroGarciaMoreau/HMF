@@ -1,0 +1,47 @@
+{
+  "name": "hmfk-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "HMFK - Aplicación de registro y estadísticas personales en español con React y Firebase",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:emulators": "VITE_USE_EMULATORS=true vite",
+    "emulators": "bash scripts/run-emulators.sh emulators:start --only auth,firestore --project demo-hmfk-local",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:rules": "bash scripts/run-emulators.sh emulators:exec --only firestore --project demo-hmfk-rules-test 'npx vitest run --config vitest.rules.config.js'",
+    "check": "npm run lint && npm run test && npm run build",
+    "deploy:build": "npm run build"
+  },
+  "dependencies": {
+    "date-fns": "^4.4.0",
+    "firebase": "^13.5.1",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
