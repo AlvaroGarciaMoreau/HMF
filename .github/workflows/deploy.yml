@@ -66,8 +66,8 @@ jobs:
         run: |
           set -euo pipefail
           : "${DEPLOY_HOST:?Falta secret DEPLOY_HOST (IP real del VPS)}"
-          : "${DEPLOY_USER:?Falta secret DEPLOY_USER (usuario HestiaCP no-root, ej. Alvaro)}"
-          : "${DEPLOY_REMOTE_DIR:?Falta secret DEPLOY_REMOTE_DIR (ej. /home/Alvaro/web/hmfk.moreausoft.com/public_html)}"
+          : "${DEPLOY_USER:?Falta secret DEPLOY_USER (usuario HestiaCP no-root)}"
+          : "${DEPLOY_REMOTE_DIR:?Falta secret DEPLOY_REMOTE_DIR (ej. /home/usuario/web/hmfk.moreausoft.com/public_html)}"
           : "${DEPLOY_SSH_KEY:?Falta secret DEPLOY_SSH_KEY (clave privada Ed25519)}"
 
           mkdir -p "$HOME/.ssh"

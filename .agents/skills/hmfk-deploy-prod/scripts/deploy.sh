@@ -12,8 +12,8 @@ if [[ -f .env.deploy.local ]]; then
 fi
 
 : "${DEPLOY_HOST:?Falta DEPLOY_HOST (IP real del VPS) en .env.deploy.local}"
-: "${DEPLOY_USER:?Falta DEPLOY_USER (usuario HestiaCP, ej. Alvaro) en .env.deploy.local}"
-: "${DEPLOY_REMOTE_DIR:?Falta DEPLOY_REMOTE_DIR (ej. /home/Alvaro/web/hmfk.moreausoft.com/public_html) en .env.deploy.local}"
+: "${DEPLOY_USER:?Falta DEPLOY_USER (usuario HestiaCP) en .env.deploy.local}"
+: "${DEPLOY_REMOTE_DIR:?Falta DEPLOY_REMOTE_DIR (ej. /home/usuario/web/hmfk.moreausoft.com/public_html) en .env.deploy.local}"
 DEPLOY_PORT="${DEPLOY_PORT:-22}"
 DEPLOY_SSH_KEY_PATH="${DEPLOY_SSH_KEY_PATH:-$HOME/.ssh/hmfk_deploy_ed25519}"
 

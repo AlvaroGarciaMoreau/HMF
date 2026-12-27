@@ -6,7 +6,7 @@ Esta guía documenta la arquitectura final de producción de **HMFK** en tu VPS 
 
 ## 1. Arquitectura de Despliegue: GitHub Actions → SFTP-only (`Ed25519`)
 
-- **Sin contraseñas y sin shell en el VPS:** el usuario no-root de HestiaCP (`Alvaro`) permanece enjaulado en modo **SFTP-only** (`nologin`), autenticado únicamente con una clave asimétrica dedicada `Ed25519`.
+- **Sin contraseñas y sin shell en el VPS:** el usuario no-root de HestiaCP permanece enjaulado en modo **SFTP-only** (`nologin`), autenticado únicamente con una clave asimétrica dedicada `Ed25519`.
 - **Sincronización limpia y segura:** GitHub Actions compila `dist/` y ejecuta `lftp` sobre `sftp://` con `BatchMode=yes`, `StrictHostKeyChecking=yes`, `--delete` y `--exclude-glob .well-known/` para proteger las renovaciones de Let's Encrypt.
 - **Apache2 + Proxy Nginx (HestiaCP):** el archivo `public/.htaccess` incluido en `dist/` gestiona automáticamente el enrutamiento SPA de React Router, cabeceras de seguridad (`CSP`, `X-Frame-Options`, `nosniff`) y control de caché.
 
@@ -27,7 +27,7 @@ Esta guía documenta la arquitectura final de producción de **HMFK** en tu VPS 
   - Plantilla Web **APACHE2 (`default`)** + Proxy Nginx (`default`).
   - **Soporte SSL:** certificado **Let's Encrypt ECDSA** activo con redirección automática a HTTPS.
   - **Extensiones Proxy:** quitar `htm, html,` para que `index.html` pase siempre por Apache2 y aplique todas las cabeceras de `.htaccess`.
-  - **Clave SSH:** clave pública `~/.ssh/hmfk_deploy_ed25519.pub` añadida desde *Editar Usuario (`Alvaro`) → Gestionar Claves SSH*.
+  - **Clave SSH:** clave pública `~/.ssh/hmfk_deploy_ed25519.pub` añadida desde *Editar Usuario → Gestionar Claves SSH*.
 - **Cloudflare (`moreausoft.com`):**
   - Registro `A` para `hmfk` apuntando a la IP del VPS con **Proxy (nube naranja)**.
   - **SSL/TLS:** modo **Full (Strict)** + **Always Use HTTPS**.
@@ -56,12 +56,12 @@ El workflow [.github/workflows/deploy.yml](../.github/workflows/deploy.yml) se e
 - `VITE_FIREBASE_APP_ID`
 
 **VPS HestiaCP (SFTP-only con clave Ed25519):**
-- `DEPLOY_HOST`: `194.36.147.208` *(IP real del VPS, no el dominio en nube naranja)*
-- `DEPLOY_USER`: `Alvaro`
+- `DEPLOY_HOST`: `<IP_REAL_DEL_VPS>` *(IP real del VPS, no el dominio en nube naranja)*
+- `DEPLOY_USER`: `<usuario_hestia>`
 - `DEPLOY_PORT`: `22`
-- `DEPLOY_REMOTE_DIR`: `/home/Alvaro/web/hmfk.moreausoft.com/public_html`
+- `DEPLOY_REMOTE_DIR`: `/home/<usuario_hestia>/web/hmfk.moreausoft.com/public_html`
 - `DEPLOY_SSH_KEY`: contenido completo de `cat ~/.ssh/hmfk_deploy_ed25519`
-- `DEPLOY_SSH_KNOWN_HOSTS`: salida de `ssh-keyscan -p 22 -t ed25519 194.36.147.208`
+- `DEPLOY_SSH_KNOWN_HOSTS`: salida de `ssh-keyscan -p 22 -t ed25519 <IP_REAL_DEL_VPS>`
 
 **Cloudflare (opcional, para purgar `/index.html` tras cada deploy):**
 - `CLOUDFLARE_ZONE_ID`: Zone ID de `moreausoft.com`
@@ -73,10 +73,10 @@ El workflow [.github/workflows/deploy.yml](../.github/workflows/deploy.yml) se e
 
 1. Crea `.env.deploy.local` (ignorado por Git):
    ```dotenv
-   DEPLOY_HOST=194.36.147.208
-   DEPLOY_USER=Alvaro
+   DEPLOY_HOST=<IP_REAL_DEL_VPS>
+   DEPLOY_USER=<usuario_hestia>
    DEPLOY_PORT=22
-   DEPLOY_REMOTE_DIR=/home/Alvaro/web/hmfk.moreausoft.com/public_html
+   DEPLOY_REMOTE_DIR=/home/<usuario_hestia>/web/hmfk.moreausoft.com/public_html
    DEPLOY_SSH_KEY_PATH=~/.ssh/hmfk_deploy_ed25519
    ```
 2. Ejecuta:
