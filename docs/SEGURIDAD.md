@@ -56,7 +56,7 @@ npm run test:rules
 ## 3. Seguridad Web y Cabeceras HTTP
 
 - **Cero sumideros DOM peligrosos:** no se usa `innerHTML`, `dangerouslySetInnerHTML`, `document.write` ni `eval`. React escapa automáticamente todas las descripciones y nombres de usuario.
-- **Cabeceras en producción (`public/.htaccess` y `firebase.json`):**
+- **Cabeceras en producción (`public/.htaccess` para Apache2 en HestiaCP y `deploy/hestia/nginx-spa-security.conf` para Nginx standalone):**
   - `Content-Security-Policy`: `script-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'self'`, `frame-ancestors 'none'`, conexiones limitadas a `'self'` y endpoints oficiales de Firebase/Google APIs.
   - `X-Content-Type-Options: nosniff`
   - `X-Frame-Options: DENY`
@@ -64,9 +64,9 @@ npm run test:rules
   - `Permissions-Policy: camera=(), geolocation=(), microphone=()`
   - `Cross-Origin-Opener-Policy: same-origin-allow-popups`
   - `Cross-Origin-Resource-Policy: same-origin`
-  - `Options -Indexes` y bloqueo de archivos ocultos (`^\.`) en Apache.
-- **Recomendación crítica de transporte (HTTPS):**
-  - Aunque el dominio indicado inicialmente es `http://hmfk.moreausoft.com/`, **se recomienda encarecidamente activar un certificado TLS/SSL gratuito (Let's Encrypt)** en `hmfk.moreausoft.com` antes de usar cuentas reales. Una vez activo HTTPS, descomenta la redirección 301 y la cabecera `Strict-Transport-Security` (empezando con `max-age=300`) en `public/.htaccess`.
+  - `Options -Indexes` y bloqueo de archivos ocultos (`^\.`) preservando `/.well-known/acme-challenge/` para Let's Encrypt en HestiaCP.
+- **Transporte cifrado extremo a extremo (Cloudflare + HestiaCP):**
+  - Configurar Cloudflare en modo **SSL/TLS Full (Strict)** junto con un **Cloudflare Origin Certificate** o **Let's Encrypt** en HestiaCP, activar **Always Use HTTPS** y habilitar **HSTS** progresivamente desde Cloudflare.
 
 ---
 

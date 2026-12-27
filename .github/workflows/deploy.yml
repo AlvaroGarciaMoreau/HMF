@@ -1,4 +1,4 @@
-name: Deploy Automático — hmfk.moreausoft.com
+name: Deploy Automático — HestiaCP VPS SFTP (hmfk.moreausoft.com)
 
 on:
   push:
@@ -14,10 +14,10 @@ permissions:
 
 jobs:
   build-and-deploy:
-    name: Compilar y desplegar a producción
+    name: Validar, compilar y desplegar por SFTP (Ed25519)
     runs-on: ubuntu-latest
-    # Solo se ejecuta automáticamente cuando se ha configurado DEPLOY_METHOD en Variables/Secrets del repo
-    if: ${{ vars.DEPLOY_METHOD != '' }}
+    # Activar estableciendo la variable de repositorio DEPLOY_ENABLED=true tras cargar los Secrets
+    if: ${{ vars.DEPLOY_ENABLED == 'true' || github.event_name == 'workflow_dispatch' }}
     steps:
       - name: Checkout del repositorio
         uses: actions/checkout@v4
@@ -31,12 +31,16 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Lint y pruebas unitarias
+      - name: Auditoría rápida, ESLint y tests unitarios
         run: |
+          if git ls-files | grep -Eq '(\.env\.local|\.env\.deploy\.local|serviceAccountKey\.json|\.pem$|\.key$)'; then
+            echo "ERROR: Archivo sensible detectado en Git"
+            exit 1
+          fi
           npm run lint
           npm test
 
-      - name: Compilar para producción
+      - name: Compilar aplicación para producción
         env:
           VITE_USE_EMULATORS: "false"
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
@@ -45,41 +49,60 @@ jobs:
           VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
           VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
-          VITE_APP_URL: ${{ vars.VITE_APP_URL || 'http://hmfk.moreausoft.com' }}
+          VITE_APP_URL: ${{ vars.VITE_APP_URL || 'https://hmfk.moreausoft.com' }}
         run: npm run build
 
-      - name: Desplegar vía SSH / rsync
-        if: ${{ vars.DEPLOY_METHOD == 'ssh' }}
+      - name: Instalar cliente SFTP (lftp)
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Desplegar a HestiaCP VPS vía SFTP-only (clave Ed25519)
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
           DEPLOY_REMOTE_DIR: ${{ secrets.DEPLOY_REMOTE_DIR }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
         run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
-          ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
-          rsync -avz --delete -e "ssh -i ~/.ssh/id_deploy -p $DEPLOY_PORT" dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_REMOTE_DIR}/"
+          set -euo pipefail
+          : "${DEPLOY_HOST:?Falta secret DEPLOY_HOST (IP real del VPS)}"
+          : "${DEPLOY_USER:?Falta secret DEPLOY_USER (usuario HestiaCP no-root, ej. Alvaro)}"
+          : "${DEPLOY_REMOTE_DIR:?Falta secret DEPLOY_REMOTE_DIR (ej. /home/Alvaro/web/hmfk.moreausoft.com/public_html)}"
+          : "${DEPLOY_SSH_KEY:?Falta secret DEPLOY_SSH_KEY (clave privada Ed25519)}"
 
-      - name: Desplegar vía FTPS
-        if: ${{ vars.DEPLOY_METHOD == 'ftps' }}
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          password: ${{ secrets.DEPLOY_PASSWORD }}
-          protocol: ftps
-          port: ${{ secrets.DEPLOY_PORT || 21 }}
-          local-dir: ./dist/
-          server-dir: ${{ secrets.DEPLOY_REMOTE_DIR }}
-          dangerous-clean-slate: false
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_deploy"
+          chmod 600 "$HOME/.ssh/id_deploy"
 
-      - name: Desplegar vía Firebase Hosting
-        if: ${{ vars.DEPLOY_METHOD == 'firebase' }}
+          if [[ -n "${DEPLOY_SSH_KNOWN_HOSTS:-}" ]]; then
+            printf '%s\n' "$DEPLOY_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          else
+            ssh-keyscan -p "$DEPLOY_PORT" -t ed25519 "$DEPLOY_HOST" > "$HOME/.ssh/known_hosts"
+          fi
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+          lftp -u "${DEPLOY_USER},dummy" "sftp://${DEPLOY_HOST}:${DEPLOY_PORT}" <<LFTP_EOF
+          set cmd:fail-exit true
+          set sftp:auto-confirm no
+          set sftp:connect-program "ssh -a -x -i $HOME/.ssh/id_deploy -p ${DEPLOY_PORT} -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o IdentitiesOnly=yes -o BatchMode=yes"
+          set net:max-retries 3
+          set net:timeout 20
+          mirror --reverse --delete --overwrite --no-perms --verbose --parallel=4 --exclude-glob .well-known/ --exclude-glob .well-known dist "${DEPLOY_REMOTE_DIR}"
+          bye
+          LFTP_EOF
+
+      - name: Purgar caché de index.html en Cloudflare (opcional)
+        if: ${{ secrets.CLOUDFLARE_ZONE_ID != '' && secrets.CLOUDFLARE_API_TOKEN != '' }}
         env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-          FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          CLOUDFLARE_ZONE_ID: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          APP_URL: ${{ vars.VITE_APP_URL || 'https://hmfk.moreausoft.com' }}
         run: |
-          npx -y firebase-tools@latest deploy --only hosting,firestore:rules,firestore:indexes --project "$FIREBASE_PROJECT_ID" --non-interactive
+          set -euo pipefail
+          CLEAN_URL="${APP_URL%/}"
+          curl --fail --silent --show-error -X POST \
+            "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data "{\"files\":[\"${CLEAN_URL}/\",\"${CLEAN_URL}/index.html\"]}"

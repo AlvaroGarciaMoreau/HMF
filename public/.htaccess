@@ -1,13 +1,12 @@
 # HMFK — Configuración Apache para SPA React + Cabeceras de Seguridad
-# Destino de producción: http://hmfk.moreausoft.com/ (se recomienda activar HTTPS)
+# Compatible con HestiaCP (Nginx+Apache2) + Cloudflare Proxy + Let's Encrypt
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Descomentar cuando el certificado SSL/HTTPS esté activo en hmfk.moreausoft.com:
-  # RewriteCond %{HTTPS} !=on
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Permitir validación automática de certificados Let's Encrypt en HestiaCP
+  RewriteRule ^\.well-known/acme-challenge/ - [L]
 
   # Enrutamiento SPA (React Router): redirigir rutas virtuales a index.html
   RewriteRule ^index\.html$ - [L]
@@ -25,7 +24,8 @@
   Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
   Header always set Cross-Origin-Resource-Policy "same-origin"
 
-  # Descomentar SOLO cuando HTTPS esté activo y verificado (empezar con max-age=300):
+  # Activar HSTS desde Cloudflare (SSL/TLS > Edge Certificates > HSTS) o descomentar aquí
+  # SOLO cuando SSL Full (Strict) esté verificado en https://hmfk.moreausoft.com:
   # Header always set Strict-Transport-Security "max-age=300; includeSubDomains"
 
   # No cachear index.html para recibir despliegues inmediatamente
@@ -33,15 +33,16 @@
     Header set Cache-Control "no-cache, no-store, must-revalidate"
   </FilesMatch>
 
-  # Caché larga para assets con hash generados por Vite
+  # Caché larga inmutable para assets con hash generados por Vite
   <FilesMatch "\.(js|css|svg|png|webp|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>
 
-# Bloquear acceso a archivos ocultos (.env, .git, etc.)
-<FilesMatch "^\.">
-  Require all denied
-</FilesMatch>
+# Bloquear acceso a archivos ocultos (.env, .git, .htaccess, etc.) sin bloquear /.well-known/acme-challenge/
+<IfModule mod_rewrite.c>
+  RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+  RewriteRule (^|/)\. - [F,L]
+</IfModule>
 
 Options -Indexes

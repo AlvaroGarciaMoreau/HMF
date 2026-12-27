@@ -2,8 +2,8 @@
 
 Aplicación web moderna en **React + Vite + Tailwind CSS + Firebase** (Authentication y Cloud Firestore), diseñada con enfoque *mobile-first*, completamente en **español** y orientada a privacidad, seguridad y analítica visual con exportación a PDF.
 
-- **Entorno de pruebas:** Local (`http://localhost:5173` + Firebase Emulator Suite)
-- **Destino de producción:** `http://hmfk.moreausoft.com/`
+- **Entorno de pruebas:** Local (`http://localhost:5173` + Firebase Emulator Suite o proyecto `hmfk-f9c9c`)
+- **Destino de producción:** `https://hmfk.moreausoft.com/` (VPS con HestiaCP + Cloudflare, despliegue automático por SFTP-only con clave Ed25519)
 
 ---
 
