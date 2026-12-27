@@ -37,7 +37,7 @@ set sftp:auto-confirm no
 set sftp:connect-program "ssh -a -x -i ${DEPLOY_SSH_KEY_PATH} -p ${DEPLOY_PORT} -o IdentitiesOnly=yes -o BatchMode=yes"
 set net:max-retries 3
 set net:timeout 20
-mirror --reverse --delete --overwrite --no-perms --verbose --parallel=4 --exclude-glob .well-known/ --exclude-glob .well-known dist "${DEPLOY_REMOTE_DIR}"
+mirror --reverse --delete --no-perms --verbose --parallel=4 --exclude-glob .well-known/ --exclude-glob .well-known dist "${DEPLOY_REMOTE_DIR}"
 bye
 LFTP_EOF
 
