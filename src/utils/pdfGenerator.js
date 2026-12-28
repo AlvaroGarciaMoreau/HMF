@@ -40,10 +40,13 @@ export function generateStatsPdf({ range, metrics, records, actividadesById, use
 
   // Tarjetas de resumen KPI
   const kpiY = 42;
-  const kpiGap = 4;
-  const kpiWidth = (pageWidth - 28 - kpiGap * 3) / 4;
+  const kpiGap = 3;
   const kpis = [
-    { label: 'Total de veces', value: String(metrics.total) },
+    { label: 'Total veces', value: String(metrics.total) },
+    {
+      label: 'Con porno',
+      value: `${metrics.totalPorno ?? 0} (${metrics.porcentajePorno ?? 0}%)`,
+    },
     { label: 'Media semanal', value: String(metrics.mediaSemanal) },
     { label: 'Media mensual', value: String(metrics.mediaMensual) },
     {
@@ -51,6 +54,7 @@ export function generateStatsPdf({ range, metrics, records, actividadesById, use
       value: metrics.actividadMasFrecuente ? metrics.actividadMasFrecuente.nombre : '—',
     },
   ];
+  const kpiWidth = (pageWidth - 28 - kpiGap * (kpis.length - 1)) / kpis.length;
 
   kpis.forEach((kpi, index) => {
     const x = 14 + index * (kpiWidth + kpiGap);
@@ -60,14 +64,14 @@ export function generateStatsPdf({ range, metrics, records, actividadesById, use
 
     doc.setTextColor(100, 116, 139);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.text(kpi.label, x + 3, kpiY + 6.5);
+    doc.setFontSize(7.5);
+    doc.text(kpi.label, x + 2.5, kpiY + 6.5);
 
     doc.setTextColor(15, 23, 42);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(12);
-    const clippedValue = kpi.value.length > 15 ? `${kpi.value.slice(0, 14)}…` : kpi.value;
-    doc.text(clippedValue, x + 3, kpiY + 15);
+    doc.setFontSize(10.5);
+    const clippedValue = kpi.value.length > 14 ? `${kpi.value.slice(0, 13)}…` : kpi.value;
+    doc.text(clippedValue, x + 2.5, kpiY + 15);
   });
 
   let nextY = kpiY + 28;
@@ -126,7 +130,7 @@ export function generateStatsPdf({ range, metrics, records, actividadesById, use
   if (records.length > 0) {
     autoTable(doc, {
       startY: nextY + 3,
-      head: [['Fecha', 'Hora', 'Qué se hizo', 'Observaciones']],
+      head: [['Fecha', 'Hora', 'Qué se hizo', 'Porno', 'Observaciones']],
       body: records.map((rec) => {
         const actMeta = rec.actividadId ? actividadesById?.get(rec.actividadId) : null;
         const nombre = actMeta?.nombre || rec.actividadNombre || rec.personaNombre || 'Sin categoría';
@@ -134,6 +138,7 @@ export function generateStatsPdf({ range, metrics, records, actividadesById, use
           formatShortDateEs(rec.fecha),
           rec.hora || '—',
           nombre,
+          rec.porno ? 'Sí' : 'No',
           rec.descripcion || 'Sin observaciones',
         ];
       }),
@@ -150,10 +155,11 @@ export function generateStatsPdf({ range, metrics, records, actividadesById, use
         fontStyle: 'bold',
       },
       columnStyles: {
-        0: { cellWidth: 24 },
-        1: { cellWidth: 18 },
-        2: { cellWidth: 38 },
-        3: { cellWidth: 'auto' },
+        0: { cellWidth: 23 },
+        1: { cellWidth: 16 },
+        2: { cellWidth: 34 },
+        3: { cellWidth: 16 },
+        4: { cellWidth: 'auto' },
       },
       alternateRowStyles: {
         fillColor: [248, 250, 252],

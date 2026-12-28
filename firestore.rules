@@ -45,6 +45,7 @@ rules_version = '2';
 //       must reference an existing `users/{userId}/actividades/{actividadId}` on
 //       create and whenever changed or migrated on update)
 //   - actividadNombre: string (required, 1..80 chars, non-blank after trim; denormalized)
+//   - porno: bool (required, strict boolean)
 //   - descripcion: string (required, 0..2000 chars, empty string allowed)
 //   - createdAt: timestamp (required, == request.time on create, immutable on update)
 //   - updatedAt: timestamp (optional, == request.time when present; cannot be removed once set)
@@ -203,6 +204,7 @@ service cloud.firestore {
           'hora',
           'actividadId',
           'actividadNombre',
+          'porno',
           'descripcion',
           'createdAt',
           'updatedAt'
@@ -212,6 +214,7 @@ service cloud.firestore {
           'hora',
           'actividadId',
           'actividadNombre',
+          'porno',
           'descripcion',
           'createdAt'
         ])
@@ -219,6 +222,7 @@ service cloud.firestore {
         && isValidOptionalTime(data.hora)
         && isValidActividadId(data.actividadId)
         && isNonBlankString(data.actividadNombre, 1, 80)
+        && data.porno is bool
         && data.descripcion is string
         && data.descripcion.size() <= 2000
         && data.createdAt is timestamp

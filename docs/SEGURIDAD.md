@@ -34,7 +34,7 @@ Las reglas de Firestore fueron diseñadas bajo principio de mínimo privilegio y
 - **Anti-suplantación de email:** en `users/{userId}`, el campo `email` debe coincidir exactamente con `request.auth.token.email`.
 - **Paridad de validación `create` vs `update`:**
   - Lista cerrada de campos permitidos (`keys().hasOnly(...)`) y obligatorios (`keys().hasAll(...)`).
-  - Validación estricta de tipos (`is string`, `is timestamp`) y formatos mediante expresiones regulares (`fecha` ISO `YYYY-MM-DD`, `hora` 24h `HH:MM` o vacío, `colorEtiqueta` `#RRGGBB`).
+  - Validación estricta de tipos (`is string`, `is bool`, `is timestamp`) y formatos mediante expresiones regulares (`fecha` ISO `YYYY-MM-DD`, `hora` 24h `HH:MM` o vacío, `colorEtiqueta` `#RRGGBB`).
   - Integridad referencial: al crear una `vez` o cambiar su `actividadId`, se comprueba con `exists(...)` que la opción pertenece al mismo usuario.
   - Inmutabilidad de `createdAt`: igual a `request.time` en `create`, prohibido alterarlo en `update`.
 - **Protección contra abuso de almacenamiento (DoS):**

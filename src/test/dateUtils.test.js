@@ -47,14 +47,37 @@ describe('dateUtils (locale es)', () => {
       ['a2', { id: 'a2', nombre: 'Rápido', colorEtiqueta: '#059669' }],
     ]);
     const records = [
-      { id: '1', fecha: '2026-12-21', hora: '21:00', actividadId: 'a1', actividadNombre: 'Romántico' },
-      { id: '2', fecha: '2026-12-21', hora: '23:00', actividadId: 'a1', actividadNombre: 'Romántico' },
-      { id: '3', fecha: '2026-12-25', hora: '19:30', actividadId: 'a2', actividadNombre: 'Rápido' },
+      {
+        id: '1',
+        fecha: '2026-12-21',
+        hora: '21:00',
+        actividadId: 'a1',
+        actividadNombre: 'Romántico',
+        porno: false,
+      },
+      {
+        id: '2',
+        fecha: '2026-12-21',
+        hora: '23:00',
+        actividadId: 'a1',
+        actividadNombre: 'Romántico',
+        porno: true,
+      },
+      {
+        id: '3',
+        fecha: '2026-12-25',
+        hora: '19:30',
+        actividadId: 'a2',
+        actividadNombre: 'Rápido',
+        porno: true,
+      },
     ];
 
     const metrics = computePeriodMetrics(range, records, actividadesById);
     expect(metrics.total).toBe(3);
     expect(metrics.uniqueDays).toBe(2);
+    expect(metrics.totalPorno).toBe(2);
+    expect(metrics.porcentajePorno).toBe(66.7);
     expect(metrics.actividadMasFrecuente.nombre).toBe('Romántico');
     expect(metrics.distribucionActividades).toHaveLength(2);
 

@@ -69,12 +69,14 @@ export function validateRegistroPayload({
   hora = '',
   actividadId,
   actividadNombre,
+  porno = false,
   descripcion = '',
 }) {
   const cleanFecha = typeof fecha === 'string' ? fecha.trim() : '';
   const cleanHora = typeof hora === 'string' ? hora.trim() : '';
   const cleanActividadId = typeof actividadId === 'string' ? actividadId.trim() : '';
   const cleanActividadNombre = sanitizeText(actividadNombre, FIELD_LIMITS.NOMBRE_MAX);
+  const cleanPorno = Boolean(porno);
   const cleanDescripcion = sanitizeText(descripcion, FIELD_LIMITS.DESCRIPCION_MAX);
 
   if (!ISO_DATE_REGEX.test(cleanFecha)) {
@@ -103,6 +105,7 @@ export function validateRegistroPayload({
       hora: cleanHora,
       actividadId: cleanActividadId,
       actividadNombre: cleanActividadNombre,
+      porno: cleanPorno,
       descripcion: cleanDescripcion,
     },
   };

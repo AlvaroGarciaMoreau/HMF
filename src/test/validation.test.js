@@ -42,15 +42,17 @@ describe('validation utilities', () => {
     ).toBe(false);
   });
 
-  it('valida payload de registro (veces) con qué se hizo y hora opcional', () => {
+  it('valida payload de registro (veces) con qué se hizo, porno y hora opcional', () => {
     const ok = validateRegistroPayload({
       fecha: '2026-12-27',
       hora: '22:30',
       actividadId: 'a1',
       actividadNombre: 'Romántico',
+      porno: true,
       descripcion: 'Noche tranquila en casa',
     });
     expect(ok.valid).toBe(true);
+    expect(ok.data.porno).toBe(true);
 
     const okSinHora = validateRegistroPayload({
       fecha: '2026-12-27',
@@ -60,6 +62,7 @@ describe('validation utilities', () => {
       descripcion: '',
     });
     expect(okSinHora.valid).toBe(true);
+    expect(okSinHora.data.porno).toBe(false);
 
     expect(
       validateRegistroPayload({

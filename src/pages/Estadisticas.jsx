@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Eye,
   Filter,
   Hash,
   Printer,
@@ -54,6 +55,7 @@ export function Estadisticas() {
   const [customStart, setCustomStart] = useState(() => toIsoDate(startOfMonth(new Date())));
   const [customEnd, setCustomEnd] = useState(() => toIsoDate(endOfMonth(new Date())));
   const [actividadFilter, setActividadFilter] = useState('all');
+  const [pornoFilter, setPornoFilter] = useState('all');
   const [pdfNotice, setPdfNotice] = useState('');
 
   const range = useMemo(
@@ -67,9 +69,11 @@ export function Estadisticas() {
       const inRange = rec.fecha >= range.startIso && rec.fecha <= range.endIso;
       if (!inRange) return false;
       if (actividadFilter !== 'all' && rec.actividadId !== actividadFilter) return false;
+      if (pornoFilter === 'yes' && !rec.porno) return false;
+      if (pornoFilter === 'no' && Boolean(rec.porno)) return false;
       return true;
     });
-  }, [veces, range.startIso, range.endIso, actividadFilter]);
+  }, [veces, range.startIso, range.endIso, actividadFilter, pornoFilter]);
 
   const metrics = useMemo(
     () => computePeriodMetrics(range, filteredRecords, actividadesById),
@@ -167,8 +171,8 @@ export function Estadisticas() {
               })}
             </div>
 
-            {/* Filtro opcional por qué se hizo */}
-            <div className="flex items-center gap-2">
+            {/* Filtros por qué se hizo y porno */}
+            <div className="flex flex-wrap items-center gap-2">
               <Filter className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
               <label htmlFor="stats-actividad-filter" className="visually-hidden">
                 Filtrar por qué se hizo
@@ -185,6 +189,20 @@ export function Estadisticas() {
                     {item.nombre}
                   </option>
                 ))}
+              </select>
+
+              <label htmlFor="stats-porno-filter" className="visually-hidden">
+                Filtrar por uso de porno
+              </label>
+              <select
+                id="stats-porno-filter"
+                value={pornoFilter}
+                onChange={(e) => setPornoFilter(e.target.value)}
+                className="min-h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-700 focus:border-indigo-500 focus:bg-white outline-none"
+              >
+                <option value="all">Porno: todos</option>
+                <option value="yes">Solo con porno</option>
+                <option value="no">Sin porno</option>
               </select>
             </div>
           </div>
@@ -259,7 +277,7 @@ export function Estadisticas() {
         </section>
 
         {/* Tarjetas KPI */}
-        <section aria-label="Resumen de métricas" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <section aria-label="Resumen de métricas" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           <article className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
             <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
               <span>Total de veces</span>
@@ -268,6 +286,19 @@ export function Estadisticas() {
             <p className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">{metrics.total}</p>
             <p className="mt-1 text-xs text-slate-500">
               En {metrics.uniqueDays} {metrics.uniqueDays === 1 ? 'día distinto' : 'días distintos'}
+            </p>
+          </article>
+
+          <article className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+            <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
+              <span>Con porno</span>
+              <Eye className="w-4 h-4 text-rose-600" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-bold text-slate-900">
+              {metrics.totalPorno}
+            </p>
+            <p className="mt-1 text-xs text-slate-500">
+              {metrics.porcentajePorno}% del periodo
             </p>
           </article>
 
@@ -488,6 +519,9 @@ export function Estadisticas() {
                       Qué se hizo
                     </th>
                     <th scope="col" className="px-5 py-3">
+                      Porno
+                    </th>
+                    <th scope="col" className="px-5 py-3">
                       Observaciones
                     </th>
                   </tr>
@@ -523,6 +557,15 @@ export function Estadisticas() {
                             />
                             {displayName}
                           </span>
+                        </td>
+                        <td data-label="Porno" className="px-5 py-3.5 whitespace-nowrap">
+                          {rec.porno ? (
+                            <span className="inline-flex items-center rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-semibold text-rose-700">
+                              Sí
+                            </span>
+                          ) : (
+                            <span className="text-slate-400 text-xs">No</span>
+                          )}
                         </td>
                         <td data-label="Observaciones" className="px-5 py-3.5 text-slate-600">
                           {rec.descripcion ? (

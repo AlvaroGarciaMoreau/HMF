@@ -57,6 +57,7 @@ Bienvenido a **HMFK**, tu aplicación privada de registro y estadísticas person
    - **Hora (opcional):** selecciona la hora si deseas llevar control horario.
    - **Qué se hizo:** elige una opción de tu desplegable.
      - Si la opción todavía no existe, pulsa el botón **`+`** situado junto al desplegable: se abrirá una mini-ventana para añadirla al instante **sin salir del formulario ni perder la fecha, hora ni observaciones**.
+   - **Porno (casilla opcional):** márcala si se utilizó porno en esta ocasión para contabilizarlo automáticamente en tus estadísticas e informes PDF.
    - **Descripción / Observaciones:** añade tus notas personales (hasta 2.000 caracteres).
 3. Pulsa **Guardar registro**. El calendario y las estadísticas se actualizarán al instante en tiempo real.
 
@@ -79,10 +80,10 @@ Accede desde **Estadísticas** en el menú lateral (escritorio) o en la barra in
   - **Anual:** los 12 meses del año seleccionado.
   - **Por fechas:** rango libre indicando fecha **Desde** y **Hasta**.
 - **Flechas de periodo y botón Actual:** navega rápidamente a semanas, meses o años anteriores y vuelve al periodo en curso.
-- **Filtro por «Qué se hizo»:** muestra todos los registros o filtra métricas, gráficos y tabla por una opción concreta.
+- **Filtro por «Qué se hizo» y «Porno»:** muestra todos los registros o filtra métricas, gráficos y tabla por una opción concreta y/o por uso de porno (*Todos*, *Solo con porno* o *Sin porno*).
 
 ### 3.2 Indicadores y gráficos
-- **Tarjetas KPI:** Total de veces (y días distintos), media semanal, media mensual proyectada y la opción de **Qué se hizo** más frecuente del periodo.
+- **Tarjetas KPI:** Total de veces (y días distintos), **Con porno** (recuento y porcentaje del periodo), media semanal, media mensual proyectada y la opción de **Qué se hizo** más frecuente del periodo.
 - **Gráfico de evolución temporal:** barras interactivas por día, semana o mes según el rango elegido.
 - **Gráfico circular (donut):** distribución por **Qué se hizo** con leyenda de cantidades y porcentajes.
 - **Tabla de detalle:** lista cronológica de todas las anotaciones incluidas en el filtro actual (se transforma automáticamente en tarjetas legibles en móviles).

@@ -117,7 +117,7 @@ describe('Firestore Security Rules — HMFK', () => {
       })
     );
 
-    // Crear vez válida referenciando actividad existente
+    // Crear vez válida referenciando actividad existente con campo booleano porno
     const vezRef = doc(aliceDb, 'users/alice/veces/v1');
     await assertSucceeds(
       setDoc(vezRef, {
@@ -125,7 +125,21 @@ describe('Firestore Security Rules — HMFK', () => {
         hora: '22:30',
         actividadId: 'a1',
         actividadNombre: 'Romántico',
+        porno: true,
         descripcion: 'Noche tranquila',
+        createdAt: serverTimestamp(),
+      })
+    );
+
+    // Tipo inválido en porno (string en lugar de bool) rechazado
+    await assertFails(
+      setDoc(doc(aliceDb, 'users/alice/veces/v_bad_porno'), {
+        fecha: '2026-12-27',
+        hora: '',
+        actividadId: 'a1',
+        actividadNombre: 'Romántico',
+        porno: 'si',
+        descripcion: '',
         createdAt: serverTimestamp(),
       })
     );
@@ -137,6 +151,7 @@ describe('Firestore Security Rules — HMFK', () => {
         hora: '',
         actividadId: 'no-existe',
         actividadNombre: 'Fantasma',
+        porno: false,
         descripcion: '',
         createdAt: serverTimestamp(),
       })
@@ -149,6 +164,7 @@ describe('Firestore Security Rules — HMFK', () => {
         hora: '',
         actividadId: 'a1',
         actividadNombre: 'Romántico',
+        porno: false,
         descripcion: 'x'.repeat(2001),
         createdAt: serverTimestamp(),
       })

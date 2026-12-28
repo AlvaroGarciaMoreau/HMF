@@ -23,6 +23,7 @@ function RegistroForm({
   const [actividadIdState, setActividadIdState] = useState(
     initialRegistro?.actividadId || actividades[0]?.id || ''
   );
+  const [porno, setPorno] = useState(Boolean(initialRegistro?.porno));
   const [descripcion, setDescripcion] = useState(initialRegistro?.descripcion || '');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -56,6 +57,7 @@ function RegistroForm({
       hora,
       actividadId,
       actividadNombre,
+      porno,
       descripcion,
     });
 
@@ -209,6 +211,35 @@ function RegistroForm({
               Añadir tu primera opción sin perder este formulario
             </button>
           )}
+        </div>
+
+        <div
+          className={`flex items-center gap-3 min-h-12 px-3.5 py-2.5 rounded-xl border transition-colors ${
+            porno
+              ? 'border-indigo-300 bg-indigo-50/70'
+              : 'border-slate-300 bg-white hover:bg-slate-50'
+          }`}
+        >
+          <input
+            id="registro-porno"
+            name="porno"
+            type="checkbox"
+            checked={porno}
+            onChange={(e) => setPorno(e.target.checked)}
+            aria-describedby="registro-porno-hint"
+            className="w-5 h-5 rounded border-slate-300 accent-indigo-600 cursor-pointer shrink-0"
+          />
+          <div className="min-w-0">
+            <label
+              htmlFor="registro-porno"
+              className="block text-sm font-medium text-slate-800 cursor-pointer select-none"
+            >
+              Porno
+            </label>
+            <p id="registro-porno-hint" className="text-xs text-slate-500">
+              Marca esta casilla si se utilizó porno en este registro.
+            </p>
+          </div>
         </div>
 
         <div>

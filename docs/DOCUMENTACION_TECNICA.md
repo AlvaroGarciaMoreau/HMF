@@ -116,6 +116,7 @@ Toda la información de usuario se encapsula estrictamente bajo `users/{userId}`
 | `hora` | `string` | Sí (puede ser `""`) | Vacío o formato 24h `HH:MM` |
 | `actividadId` | `string` | Sí | ID existente en `users/{userId}/actividades` al crear o reasignar |
 | `actividadNombre` | `string` | Sí | 1–80 caracteres (desnormalizado para informes y preservación histórica) |
+| `porno` | `boolean` | Sí | `true` / `false` para contabilizar uso de porno en estadísticas e informes |
 | `descripcion` | `string` | Sí (puede ser `""`) | 0–2000 caracteres |
 | `createdAt` | `timestamp` | Sí | `serverTimestamp()` inmutable |
 | `updatedAt` | `timestamp` | Opcional | `serverTimestamp()` al actualizar |

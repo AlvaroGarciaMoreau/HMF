@@ -6,6 +6,7 @@ import { Register } from '../pages/Register';
 import { Recovery } from '../pages/Recovery';
 import { Home } from '../pages/Home';
 import { Estadisticas } from '../pages/Estadisticas';
+import { toIsoDate } from '../utils/dateUtils';
 
 const mockAuth = {
   user: null,
@@ -33,10 +34,11 @@ const mockData = {
   veces: [
     {
       id: 'v1',
-      fecha: '2026-12-27',
+      fecha: toIsoDate(new Date()),
       hora: '22:30',
       actividadId: 'a1',
       actividadNombre: 'Romántico',
+      porno: true,
       descripcion: 'Noche tranquila en casa',
     },
   ],
@@ -163,6 +165,7 @@ describe('HMFK UI Pages', () => {
     fireEvent.click(fab);
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
     expect(screen.getByRole('combobox', { name: /Qué se hizo/i })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /^Porno$/i })).toBeInTheDocument();
     expect(screen.queryByLabelText(/Con quién/i)).not.toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /Añadir nueva opción en Qué se hizo/i })
@@ -181,6 +184,7 @@ describe('HMFK UI Pages', () => {
     );
 
     expect(screen.getByRole('heading', { name: /Estadísticas e Informes/i })).toBeInTheDocument();
+    expect(screen.getByText(/^Con porno$/i)).toBeInTheDocument();
     expect(screen.getByText(/Distribución por qué se hizo/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Semanal' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Mensual' })).toBeInTheDocument();

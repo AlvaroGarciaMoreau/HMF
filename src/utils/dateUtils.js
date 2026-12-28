@@ -262,6 +262,8 @@ export function computePeriodMetrics(range, records, actividadesById) {
   const months = Math.max(1, totalDays / 30.4375);
 
   const uniqueDays = new Set(records.map((r) => r.fecha)).size;
+  const totalPorno = records.filter((r) => Boolean(r.porno)).length;
+  const porcentajePorno = total > 0 ? Math.round((totalPorno / total) * 1000) / 10 : 0;
 
   const byActividadMap = new Map();
   for (const rec of records) {
@@ -293,6 +295,8 @@ export function computePeriodMetrics(range, records, actividadesById) {
     total,
     totalDays,
     uniqueDays,
+    totalPorno,
+    porcentajePorno,
     mediaSemanal: Number((total / weeks).toFixed(2)),
     mediaMensual: Number((total / months).toFixed(2)),
     distribucionActividades,

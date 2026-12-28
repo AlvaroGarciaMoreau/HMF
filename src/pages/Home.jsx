@@ -370,6 +370,12 @@ export function Home() {
                                 {rec.hora}
                               </span>
                             )}
+
+                            {rec.porno && (
+                              <span className="inline-flex items-center rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                                Porno
+                              </span>
+                            )}
                           </div>
 
                           <div className="flex items-center gap-1 shrink-0">
