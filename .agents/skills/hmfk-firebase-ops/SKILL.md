@@ -27,9 +27,11 @@ Automatiza la gestión de Firebase (Authentication, Firestore Rules, Indexes y S
    ```
    Copia los valores en `.env.local` (nunca los subas a Git).
 3. **Desplegar reglas de seguridad e índices de Firestore:**
-   ```bash
-   npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes --project <PROJECT_ID>
-   ```
+   - Con Firebase MCP (`firebase_deploy`): usar siempre `only: "firestore"` (NO `"firestore:rules"`, porque el MCP solo acepta nombres de servicio completos) y comprobar siempre el contenido desplegado con `firebase_get_security_rules`.
+   - Con Firebase CLI:
+     ```bash
+     npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes --project <PROJECT_ID>
+     ```
 4. **Verificar dominios autorizados en Firebase Authentication:**
    - Confirmar que `localhost` y `hmfk.moreausoft.com` estén en *Authentication > Settings > Authorized domains*.
    - Confirmar que el proveedor *Correo electrónico / Contraseña* esté habilitado.
